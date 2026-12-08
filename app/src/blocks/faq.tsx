@@ -1,44 +1,55 @@
+import { ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-
-const FAQ_KEYS = [
-  'stack',
-  'payment',
-  'database',
-  'customize',
-  'license',
-] as const;
-
-export async function FAQ() {
+export async function Faq() {
   const t = await getTranslations('landing');
 
+  const items = (
+    [
+      'free',
+      'privacy',
+      'difference',
+      'max_size',
+      'scale_choice',
+      'batch',
+      'formats',
+      'export',
+      'mobile',
+      'watermark',
+    ] as const
+  ).map((key) => ({
+    q: t('faq.items.' + key + '.q'),
+    a: t('faq.items.' + key + '.a'),
+  }));
+
   return (
-    <section id="faq" className="px-4 py-24 sm:py-32">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-16 text-center">
-          <h2 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+    <section id="faq" className="scroll-mt-24 py-16 sm:py-24">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faq.title')}
           </h2>
-          <p className="text-muted-foreground mt-5">{t('faq.description')}</p>
+          <p className="text-muted-foreground mt-3 text-base leading-relaxed">
+            {t('faq.description')}
+          </p>
         </div>
-        <Accordion className="w-full">
-          {FAQ_KEYS.map((key) => (
-            <AccordionItem key={key} value={key}>
-              <AccordionTrigger className="cursor-pointer py-6 text-left text-base font-medium hover:no-underline">
-                {t(`faq.${key}.question`)}
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-6 leading-relaxed">
-                {t(`faq.${key}.answer`)}
-              </AccordionContent>
-            </AccordionItem>
+
+        <div className="mt-10 space-y-3">
+          {items.map((item) => (
+            <details
+              key={item.q}
+              className="bg-card border-border/60 group rounded-xl border"
+            >
+              <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <ChevronDown className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="text-muted-foreground border-border/60 border-t px-5 py-4 text-sm leading-relaxed">
+                {item.a}
+              </p>
+            </details>
           ))}
-        </Accordion>
+        </div>
       </div>
     </section>
   );

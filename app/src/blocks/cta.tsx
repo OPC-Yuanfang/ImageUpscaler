@@ -1,35 +1,26 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import { Link } from '@/core/i18n/navigation';
-import { cn } from '@/lib/utils';
-import { buttonVariants } from '@/components/ui/button';
-
-export async function CTA() {
+export async function Cta() {
   const t = await getTranslations('landing');
 
   return (
-    <section className="px-4 pb-24 sm:pb-24">
-      <div className="mx-auto max-w-5xl">
-        <div className="rounded-3xl border border-dashed px-6 py-12 text-center sm:px-10 sm:py-16">
-          <h2 className="mx-auto max-w-3xl font-serif text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl lg:text-5xl">
-            {t('cta.headline')}
+    <section className="py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="bg-card border-border/60 mx-auto max-w-3xl rounded-2xl border p-8 text-center shadow-sm sm:p-12">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {t('cta.title')}
           </h2>
-          <p className="text-muted-foreground mx-auto mt-6 max-w-4xl text-base leading-relaxed sm:text-lg">
-            {t('cta.subheadline')}
+          <p className="text-muted-foreground mx-auto mt-3 max-w-xl text-base leading-relaxed">
+            {t('cta.description')}
           </p>
-          <div className="mt-8 flex justify-center">
-            <Link
-              href="/settings"
-              className={cn(
-                buttonVariants({ size: 'lg' }),
-                'h-12 gap-2 rounded-full px-8'
-              )}
-            >
-              {t('cta.button')}
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
+          <a
+            href="#workbench"
+            className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            <ArrowUp className="size-4" />
+            {t('cta.button')}
+          </a>
         </div>
       </div>
     </section>

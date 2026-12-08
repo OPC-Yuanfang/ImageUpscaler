@@ -364,7 +364,7 @@ function renderTextMaster(tmpDir: string): RawImage {
       '--disable-gpu',
       '--hide-scrollbars',
       '--force-device-scale-factor=1',
-      '--window-size=1200,900',
+      '--window-size=1280,960',
       `--screenshot=${pngPath}`,
       `file://${htmlPath}`,
     ],
@@ -379,18 +379,46 @@ interface SampleDef {
   id: string;
   srcFile?: string;
   isText?: boolean;
+  /** Optional fixed crop rect [x0, y0, w, h] in source pixels (w:h = 4:3). */
+  crop?: [number, number, number, number];
 }
 
 const SAMPLES: SampleDef[] = [
   { id: 'general', srcFile: 'general-src.jpg' },
-  { id: 'portrait', srcFile: 'portrait-src.jpg' },
+  { id: 'portrait', srcFile: 'portrait-src.jpg', crop: [340, 160, 560, 420] },
   { id: 'product', srcFile: 'product-src.jpg' },
   { id: 'scenery', srcFile: 'scenery-src.jpg' },
   { id: 'artwork', srcFile: 'artwork-src.jpg' },
   { id: 'text', isText: true },
 ];
 
+function cropRect(src: RawImage, rect: [number, number, number, number]): RawImage {
+  const [x0, y0, w, h] = rect;
+  const out = new Uint8ClampedArray(w * h * 3);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const sx = Math.min(src.width - 1, x0 + x);
+      const sy = Math.min(src.height - 1, y0 + y);
+      const sIdx = (sy * src.width + sx) * 3;
+      const dIdx = (y * w + x) * 3;
+      out[dIdx] = src.data[sIdx];
+      out[dIdx + 1] = src.data[sIdx + 1];
+      out[dIdx + 2] = src.data[sIdx + 2];
+    }
+  }
+  return { data: out, width: w, height: h };
+}
+
 async function main() {
+  // Only regenerate the sample ids passed as CLI args (default: all).
+  const onlyIds = process.argv.slice(2);
+  const samples = onlyIds.length
+    ? SAMPLES.filter((s) => onlyIds.includes(s.id))
+    : SAMPLES;
+  if (samples.length === 0) {
+    throw new Error(`No matching samples for args: ${onlyIds.join(', ')}`);
+  }
+
   fs.mkdirSync(SAMPLES_DIR, { recursive: true });
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'upscaler-gen-'));
 
@@ -402,7 +430,7 @@ async function main() {
     `Loaded model.onnx (inputs: ${session.inputNames}, outputs: ${session.outputNames})`
   );
 
-  for (const sample of SAMPLES) {
+  for (const sample of samples) {
     const t0 = performance.now();
 
     // 1. Load master (photo / chrome-rendered)
@@ -416,8 +444,9 @@ async function main() {
       );
     }
 
-    // 2. Center-crop to 4:3, downscale to exactly 1280x900 equivalent then 320x240
-    const cropped = cropTo43(master);
+    // 2. Fixed crop (e.g. portrait head-and-shoulders) or center-crop to 4:3,
+    //    then downscale to 320x240
+    const cropped = sample.crop ? cropRect(master, sample.crop) : cropTo43(master);
     const before = resizeBilinear(cropped, BEFORE_W, BEFORE_H);
 
     // Add mild blur to simulate realistic low-res softness

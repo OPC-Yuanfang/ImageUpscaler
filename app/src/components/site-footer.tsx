@@ -3,7 +3,6 @@ import type { ComponentType, SVGProps } from 'react';
 import { Link } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { cn } from '@/lib/utils';
-import { BuiltWithShipAny } from '@/components/built-with-shipany';
 import { LocaleSelector } from '@/components/locale-selector';
 
 export type FooterLink =
@@ -38,7 +37,7 @@ export function SiteFooter({
     <footer className="bg-neutral-950 text-neutral-100">
       <div className="mx-auto max-w-7xl px-6 pt-14 pb-6 sm:px-10 sm:pt-16 lg:px-16">
         {tagline && (
-          <p className="mb-12 max-w-2xl font-serif text-3xl leading-[1.15] tracking-tight text-neutral-100 italic sm:text-4xl">
+          <p className="mb-12 max-w-2xl text-2xl leading-snug font-medium tracking-tight text-neutral-100 sm:text-3xl">
             {tagline}
           </p>
         )}
@@ -119,11 +118,14 @@ export function SiteFooter({
 
         {/* Bottom bar */}
         <div className="mt-6 flex flex-col gap-3 border-t border-neutral-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <BuiltWithShipAny />
           <span className="text-sm text-neutral-500">
             {copyright ||
               `© ${year} ${envConfigs.app_name}. All rights reserved.`}
           </span>
+          <LocaleSelector
+            variant="pill"
+            className="border-neutral-700 text-neutral-200 hover:bg-white/5 hover:text-neutral-50"
+          />
         </div>
       </div>
     </footer>

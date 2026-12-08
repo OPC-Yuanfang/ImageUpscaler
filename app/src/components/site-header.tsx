@@ -19,18 +19,38 @@ export interface NavLink {
   external?: boolean;
 }
 
-export function SiteHeader({ navLinks }: { navLinks?: NavLink[] }) {
+export interface SiteHeaderProps {
+  navLinks?: NavLink[];
+  /** Main right-side CTA target. Defaults to the workbench anchor. */
+  ctaHref?: string;
+  /** Main right-side CTA label. Defaults to "Start Upscaling". */
+  ctaLabel?: string;
+  /** Show the brand logo mark next to the name. Defaults to true. */
+  showLogo?: boolean;
+}
+
+export function SiteHeader({
+  navLinks,
+  ctaHref = '/#workbench',
+  ctaLabel,
+  showLogo = true,
+}: SiteHeaderProps) {
   const t = useTranslations('common');
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = useSession();
   const user = session?.user;
+  const ctaText = ctaLabel ?? t('nav.start_upscaling');
 
   return (
-    <header className="bg-background/80 sticky top-0 z-50 w-full backdrop-blur-sm">
+    <header className="border-border/70 bg-background/85 sticky top-0 z-50 w-full border-b backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         {/* Brand */}
-        <Link href="/" className="flex items-center">
-          <span className="font-serif text-lg italic">
+        <Link href="/" className="flex items-center gap-2">
+          {showLogo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={envConfigs.app_logo} alt="" className="size-7 rounded-lg" />
+          )}
+          <span className="text-foreground text-lg font-semibold tracking-tight">
             {envConfigs.app_name}
           </span>
         </Link>
@@ -61,8 +81,8 @@ export function SiteHeader({ navLinks }: { navLinks?: NavLink[] }) {
               image={user.image}
             />
           ) : (
-            <Link href="/settings" className={cn(buttonVariants(), 'gap-1.5')}>
-              {t('nav.get_started')}
+            <Link href={ctaHref} className={cn(buttonVariants(), 'gap-1.5')}>
+              {ctaText}
               <ArrowRight className="size-4" />
             </Link>
           )}
@@ -72,6 +92,7 @@ export function SiteHeader({ navLinks }: { navLinks?: NavLink[] }) {
         <button
           className="p-2 md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
@@ -106,11 +127,11 @@ export function SiteHeader({ navLinks }: { navLinks?: NavLink[] }) {
               />
             ) : (
               <Link
-                href="/settings"
+                href={ctaHref}
                 className={cn(buttonVariants(), 'gap-1.5')}
                 onClick={() => setMobileOpen(false)}
               >
-                {t('nav.get_started')}
+                {ctaText}
               </Link>
             )}
           </div>

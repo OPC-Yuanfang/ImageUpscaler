@@ -1,121 +1,265 @@
 {
   "nav": {
-    "features": "Features",
-    "pricing": "Pricing"
+    "upscaler": "Upscaler",
+    "use_cases": "Use Cases",
+    "how_it_works": "How It Works",
+    "faq": "FAQ",
+    "cta": "Start Upscaling"
   },
   "hero": {
-    "headline": "The headless engine for your next SaaS.",
-    "subheadline": "Auth, payments, subscriptions, credits, RBAC, CMS, and i18n — all pre-wired. Just build your product on top.",
-    "cta": "Get Started",
-    "secondary": "Dashboard"
+    "headline": "AI Image Upscaler Online Free",
+    "subheadline": "Upscale photos up to 4× with Real-ESRGAN running 100% locally in your browser. No sign-up, no watermarks, nothing uploaded — free batch up to 10 images."
   },
-  "chips": {
-    "auth": "Authentication",
-    "payment": "Payments",
-    "subscription": "Subscriptions",
-    "credits": "Credits",
-    "rbac": "RBAC",
-    "i18n": "i18n",
-    "cms": "CMS",
-    "apikeys": "API Keys"
+  "workbench": {
+    "samples_title": "See what the AI can do — drag the handle",
+    "sample_meta": "{beforeW}×{beforeH} → {afterW}×{afterH} · 4× · Real-ESRGAN v3",
+    "try_sample": "Try this sample",
+    "engine_label": "Engine Mode",
+    "engine_ai_title": "AI Super-Resolution",
+    "engine_ai_desc": "Real-ESRGAN v3 · Local AI",
+    "engine_fast_title": "Fast Resample",
+    "engine_fast_desc": "Instant Lanczos · Best for Large & Batch",
+    "scale_label": "Scale",
+    "scale_2x": "2×",
+    "scale_4x": "4×",
+    "scale_hd": "HD 1080p",
+    "scale_4k": "4K UHD",
+    "format_label": "Output Format",
+    "quality_label": "Quality",
+    "mode_single": "Single Image",
+    "mode_batch": "Batch (Up to 10)",
+    "batch_free": "Free",
+    "upload_button": "Upload Image",
+    "upload_button_batch": "Select Images",
+    "upload_hint": "Drop files, browse, or paste (Ctrl/Cmd+V)",
+    "upload_formats": "JPG, PNG, WebP, BMP, GIF · Max 20 MB · 100% Local",
+    "trust_free": "100% Free",
+    "trust_no_watermark": "No Watermark",
+    "trust_local": "Runs Locally in Browser",
+    "ai_large_hint": "This image is larger than 2048px on its long edge. AI upscaling will take a while — Fast Resample is recommended for big photos.",
+    "ai_large_switch": "Switch to Fast Resample",
+    "stage_loading_model": "Loading AI model (~2.4–4.6 MB, cached)…",
+    "stage_decoding": "Decoding image…",
+    "stage_upscaling": "AI upscaling…",
+    "stage_upscaling_tile": "AI upscaling… tile {index}/{total}",
+    "stage_resizing": "Resizing to target size…",
+    "stage_encoding": "Encoding output…",
+    "stage_done": "Done",
+    "cancel": "Cancel",
+    "download": "Download {format}",
+    "rerun": "Re-run with new settings",
+    "clear": "Clear / Back to samples",
+    "capped_edge": "Output capped at 8192px max edge for browser memory stability.",
+    "capped_pixels": "Output capped at 33.5 megapixels for browser memory stability.",
+    "already_target": "Your image already meets or exceeds the selected target size — it was enhanced without upscaling.",
+    "compare_split": "Split",
+    "compare_zoom2": "2× Zoom",
+    "compare_zoom4": "4× Zoom",
+    "before_label": "Before",
+    "after_label": "After",
+    "batch_add": "Add images",
+    "batch_upscale_all": "Upscale All ({count})",
+    "batch_download_zip": "Download All (.zip)",
+    "batch_remove": "Remove",
+    "batch_preview": "Preview",
+    "batch_empty": "No images in the queue yet — add up to 10 to get started.",
+    "status_pending": "Pending",
+    "status_processing": "Processing",
+    "status_done": "Done",
+    "status_error": "Error",
+    "error_generic": "Something went wrong while processing this image. You can retry.",
+    "error_invalid": "{reason}. Please choose a supported file.",
+    "error_too_many": "You can process up to 10 images per batch.",
+    "retry": "Retry"
   },
-  "features": {
-    "title": "Everything you need to ship",
-    "description": "Pre-wired business logic so you can focus on building your product.",
-    "auth": {
-      "title": "Authentication",
-      "description": "Email/password, Google, and GitHub OAuth — ready out of the box with session management and account linking."
-    },
-    "payment": {
-      "title": "Payments",
-      "description": "Stripe, Creem, Waffo, PayPal, Alipay, WeChat Pay — checkout, subscriptions, webhooks, and order management."
-    },
-    "rbac": {
-      "title": "Roles & Permissions",
-      "description": "Fine-grained RBAC with wildcard matching. Full admin panel for managing users, roles, and permissions."
-    },
-    "i18n": {
-      "title": "Internationalization",
-      "description": "English and Chinese built-in with locale-aware routing. Easy to extend with additional languages."
-    },
-    "cms": {
-      "title": "Content Management",
-      "description": "Categories and posts with full CRUD, status management, and admin panel — build your blog or docs."
-    },
-    "credits": {
-      "title": "Credit System",
-      "description": "FIFO consumption, expiration, auto-grant on signup, and revocation — ready for usage-based billing."
+  "use_cases": {
+    "title": "What can AI upscaling fix?",
+    "description": "Four real situations where local Real-ESRGAN makes an obvious difference. Every comparison below was produced by the same engine you can run above.",
+    "items": {
+      "photos": {
+        "sample": "general",
+        "title": "Fix pixelated, low-resolution photos",
+        "description": "Old web-sized images, thumbnails and compressed JPEGs regain clean edges and believable detail — no cloud upload required."
+      },
+      "ecommerce": {
+        "sample": "product",
+        "title": "Crisper product photos & logos",
+        "description": "Turn small catalog images into sharp listing-ready visuals. Fine textures like speaker mesh, leather and metal stay natural."
+      },
+      "portraits": {
+        "sample": "portrait",
+        "title": "Natural portrait & face clarity",
+        "description": "Faces, hair and clothing get a gentle, believable boost — the Real-ESRGAN general model avoids plastic skin artifacts."
+      },
+      "artwork": {
+        "sample": "artwork",
+        "title": "Sharper artwork & illustrations",
+        "description": "Watercolors, anime stills and digital paintings keep their character while fine strokes and petal edges come forward."
+      }
     }
   },
-  "pricing": {
-    "title": "Pricing",
-    "description": "Choose the plan that works for you.",
-    "monthly": "Monthly",
-    "yearly": "Yearly",
-    "lifetime": "Lifetime",
-    "popular": "Popular",
-    "best_value": "Best value",
-    "buy_lifetime": "Buy once",
-    "starter": "Starter",
-    "starter_desc": "For individuals",
-    "pro": "Pro",
-    "pro_desc": "For growing teams",
-    "enterprise": "Enterprise",
-    "enterprise_desc": "For large organizations",
-    "feature_1_project": "1 project",
-    "feature_5k_credits": "5,000 credits",
-    "feature_email_support": "Email support",
-    "feature_unlimited_projects": "Unlimited projects",
-    "feature_50k_credits": "50,000 credits",
-    "feature_priority_support": "Priority support",
-    "feature_api_access": "API access",
-    "feature_everything_pro": "Everything in Pro",
-    "feature_unlimited_credits": "Unlimited credits",
-    "feature_dedicated_support": "Dedicated support",
-    "feature_custom_integrations": "Custom integrations"
+  "popular": {
+    "title": "Popular ways to use it",
+    "description": "One tool, many jobs — all free, all on your own device.",
+    "items": {
+      "print": {
+        "title": "Print & Posters",
+        "description": "Push web images toward print resolution for home decor and posters."
+      },
+      "ecommerce": {
+        "title": "E-Commerce Listings",
+        "description": "Meet marketplace resolution minimums without re-shooting products."
+      },
+      "art": {
+        "title": "Digital Art & Wallpapers",
+        "description": "Resize illustrations and anime stills for large screens."
+      },
+      "social": {
+        "title": "Social Media Posts",
+        "description": "Repost old content in higher quality without re-exporting."
+      },
+      "archives": {
+        "title": "Family Photo Archives",
+        "description": "Breathe new life into scanned prints and small digital copies."
+      },
+      "screenshots": {
+        "title": "Screenshots & Typography",
+        "description": "Make small UI captures and document text readable again."
+      }
+    }
+  },
+  "how_it_works": {
+    "title": "How it works",
+    "description": "From small and blurry to sharp and large in four steps.",
+    "steps": {
+      "one": {
+        "title": "Upload or paste",
+        "description": "Drop a file, browse, or paste from the clipboard (Ctrl/Cmd+V). JPG, PNG, WebP, BMP and GIF up to 20 MB each."
+      },
+      "two": {
+        "title": "Pick engine & scale",
+        "description": "Choose Real-ESRGAN AI for maximum quality or instant pica resampling, then set 2×, 4×, HD or 4K output."
+      },
+      "three": {
+        "title": "Local processing",
+        "description": "Everything runs on your device via WebGPU (or WASM fallback). Your images never touch a server."
+      },
+      "four": {
+        "title": "Compare & download",
+        "description": "Inspect the result with the split view and zoom loupe, then export PNG, JPG or WebP — batch results as a ZIP."
+      }
+    }
+  },
+  "why": {
+    "title": "Why choose this upscaler",
+    "description": "Honest capabilities, zero cost, full privacy.",
+    "items": {
+      "ai": {
+        "title": "Real-ESRGAN Local AI",
+        "description": "The genuine open-source Real-ESRGAN v3 neural network runs on your GPU via WebGPU — with automatic WASM fallback."
+      },
+      "privacy": {
+        "title": "100% On-Device Privacy",
+        "description": "Images are processed entirely in your browser and never uploaded to any server."
+      },
+      "batch": {
+        "title": "Free Batch + ZIP",
+        "description": "Queue up to 10 images per run and export everything as one ZIP archive — no VIP wall."
+      },
+      "free": {
+        "title": "No Sign-up, No Watermark",
+        "description": "No account, no credits, no queues and no stamped watermarks on your results."
+      },
+      "formats": {
+        "title": "PNG · JPG · WebP Export",
+        "description": "Pick the format and quality slider that fits your workflow, from lossless PNG to compact WebP."
+      },
+      "safe": {
+        "title": "Safe High-Res Output",
+        "description": "Outputs are capped at 8192px per edge and 33.5 MP total so your browser tab never crashes."
+      }
+    }
   },
   "faq": {
     "title": "Frequently asked questions",
-    "description": "Everything you need to know before getting started.",
-    "stack": {
-      "question": "What's the tech stack?",
-      "answer": "Next.js 16 with the App Router, React 19, TypeScript strict mode, Tailwind CSS 4, shadcn/ui, Drizzle ORM, and better-auth. Every piece of business logic is inlined — no external packages for payment, email, storage, or AI."
-    },
-    "payment": {
-      "question": "Which payment providers are supported?",
-      "answer": "Stripe, Creem, Waffo, PayPal, Alipay, and WeChat Pay out of the box. The PaymentManager abstraction makes it straightforward to add more providers by implementing a single interface."
-    },
-    "database": {
-      "question": "Which databases can I use?",
-      "answer": "Drizzle ORM handles PostgreSQL, MySQL, SQLite, Turso, and Cloudflare D1. Switch providers by editing DATABASE_PROVIDER in your .env — the schema templates and drizzle config adapt automatically."
-    },
-    "customize": {
-      "question": "How customizable is the landing page?",
-      "answer": "The src/blocks/ directory ships with demo sections — they're designed to be rewritten per project. The durable primitives live in src/components/, so your rebrand touches blocks and translations, not the chassis."
-    },
-    "license": {
-      "question": "Can I use this for commercial projects?",
-      "answer": "Yes. ShipAny Next is built for shipping production SaaS products. You own the code after cloning — no per-seat fees, no runtime dependencies on our infrastructure."
+    "description": "Straight answers about capabilities, privacy and limits.",
+    "items": {
+      "free": {
+        "q": "Is it really free?",
+        "a": "Yes. Single and batch upscaling are completely free with no account and no credits. The site is supported by non-intrusive ads."
+      },
+      "privacy": {
+        "q": "Are my images uploaded to a server?",
+        "a": "No. Decoding, AI inference and encoding all happen inside your browser tab. Your images never leave your device."
+      },
+      "difference": {
+        "q": "How is this different from just stretching an image?",
+        "a": "Simple stretching interpolates pixels. Real-ESRGAN is a neural network trained to reconstruct plausible detail — edges, textures and text come out noticeably cleaner."
+      },
+      "max_size": {
+        "q": "What is the maximum size?",
+        "a": "Inputs can be up to 20 MB each. Outputs are capped at 8192px on the long edge and about 33.5 megapixels total to keep your browser stable."
+      },
+      "scale_choice": {
+        "q": "Should I choose 2× or 4×?",
+        "a": "Use 2× for a natural, modest boost and 4× when you need a lot more resolution. HD and 4K modes target an exact long-edge size instead."
+      },
+      "batch": {
+        "q": "How does batch mode work?",
+        "a": "Switch to the Batch tab, add up to 10 images, apply one setting to all of them, then download results individually or as a single ZIP."
+      },
+      "formats": {
+        "q": "Which input formats are supported?",
+        "a": "JPG, PNG, WebP, BMP and GIF. Animated GIFs are upscaled on their first frame."
+      },
+      "export": {
+        "q": "Why do PNG, JPG and WebP all matter?",
+        "a": "PNG is lossless and best for text and logos, JPG keeps files small for photos, and WebP offers the best size-to-quality balance for the web."
+      },
+      "mobile": {
+        "q": "Does it work on mobile browsers?",
+        "a": "Yes. Modern mobile browsers can run the model through the WASM fallback, though very large images are faster on desktop GPUs."
+      },
+      "watermark": {
+        "q": "Will a watermark be added?",
+        "a": "Never. Your results are exactly what the engine produced — nothing is stamped on top."
+      }
     }
   },
   "cta": {
-    "headline": "Ready to ship your SaaS?",
-    "subheadline": "Stop wiring auth, payments, and RBAC from scratch. Start with ShipAny Next and build what actually makes your product unique.",
-    "button": "Get started for free"
+    "title": "Ready to sharpen your images?",
+    "description": "Scroll back up, drop a file, and watch Real-ESRGAN work — all on your own device.",
+    "button": "Start Upscaling"
   },
   "footer": {
-    "tagline": "Ship faster, iterate smarter.",
-    "feature": "Feature",
-    "product": "Product",
-    "resources": "Resources",
+    "tagline": "Free AI image upscaling with Real-ESRGAN — processed locally in your browser, never uploaded.",
+    "tool": "Tool",
+    "free_access": "Free & Open Access",
     "legal": "Legal",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "settings": "Settings",
-    "admin": "Admin Panel",
-    "docs": "Documentation",
-    "github": "GitHub",
     "cookie_policy": "Cookie Policy",
     "cookie_settings": "Cookie Settings"
+  },
+  "pricing": {
+    "title": "Free & Open Access",
+    "description": "ImageUpscaler is free to use — here is exactly what that includes today.",
+    "included_title": "What's included, free forever",
+    "included_items": {
+      "single": "Unlimited single-image upscaling — 2×, 4×, HD 1080p and 4K UHD modes",
+      "batch": "Batch queues of up to 10 images with one-tap ZIP export",
+      "engines": "Both engines at full quality: Real-ESRGAN v3 AI and instant pica Lanczos resampling",
+      "formats": "PNG, JPG and WebP export with a quality slider from 70% to 100%",
+      "privacy": "100% local processing — images never leave your browser",
+      "limits": "Inputs up to 20 MB per file; outputs safely capped at 8192px / 33.5 MP"
+    },
+    "ads_title": "How this stays free",
+    "ads_description": "Running the site costs money even though the computing happens on your device. We keep it open by showing a small amount of consent-gated, non-intrusive advertising. No paywalls, no accounts, no upsells — if ads ever get in the way of the tool itself, that's a bug and we want to hear about it.",
+    "back_to_tool": "Open the Upscaler"
+  },
+  "not_found": {
+    "title": "404",
+    "message": "The page you're looking for doesn't exist or has moved.",
+    "back_home": "Back to the upscaler"
   }
 }

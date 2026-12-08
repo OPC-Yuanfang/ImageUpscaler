@@ -24,6 +24,9 @@ export function LocaleSelector({
   const router = useRouter();
   const pathname = usePathname();
 
+  // Single-locale site: the switcher has nothing to switch — render nothing.
+  if (locales.length <= 1) return null;
+
   function handleSwitch(newLocale: string) {
     router.replace(pathname, { locale: newLocale });
   }

@@ -223,19 +223,21 @@ function bleedRgbIntoTransparentAreas(imageData: ImageData): void {
   const { data, width, height } = imageData;
   const visited = new Uint8Array(width * height);
 
-  // Iterative inward diffusion: transparent pixels take the RGB of the
-  // closest opaque pixel found by repeated neighbor averaging.
+  // Seed with opaque pixels; every transparent pixel starts unvisited.
   const queue: number[] = [];
   for (let i = 0; i < width * height; i++) {
     if (data[i * 4 + 3] > 0) visited[i] = 1;
     else queue.push(i);
   }
 
-  // Multi-pass: each pass spreads opaque RGB one pixel into transparent space.
+  // Multi-pass inward diffusion: each pass spreads opaque RGB one pixel into
+  // transparent space. Newly filled pixels only become sources on the NEXT
+  // pass (uniform visited update) so a single pass never sweeps sideways.
   let remaining = queue.length;
   let pass = 0;
   while (remaining > 0 && pass < 64) {
     const nextQueue: number[] = [];
+    const filled: number[] = [];
     for (const idx of queue) {
       const x = idx % width;
       const y = (idx / width) | 0;
@@ -247,10 +249,11 @@ function bleedRgbIntoTransparentAreas(imageData: ImageData): void {
         const ny = y + dy;
         if (ny < 0 || ny >= height) continue;
         for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue; // never average the pixel itself
           const nx = x + dx;
           if (nx < 0 || nx >= width) continue;
           const nIdx = ny * width + nx;
-          if (!visited[nIdx] && !(dx === 0 && dy === 0)) continue;
+          if (!visited[nIdx]) continue; // only average visited (opaque/filled) pixels
           const p = nIdx * 4;
           r += data[p];
           g += data[p + 1];
@@ -263,11 +266,13 @@ function bleedRgbIntoTransparentAreas(imageData: ImageData): void {
         data[p] = Math.round(r / n);
         data[p + 1] = Math.round(g / n);
         data[p + 2] = Math.round(b / n);
-        visited[idx] = 1;
+        filled.push(idx);
       } else {
         nextQueue.push(idx);
       }
     }
+    // Uniform visited update after the pass completes.
+    for (const idx of filled) visited[idx] = 1;
     remaining = nextQueue.length;
     queue.length = 0;
     queue.push(...nextQueue);
@@ -302,18 +307,19 @@ async function inferTile(
   }
 
   const inputTensor = new ort.Tensor('float32', planar, [1, 3, tileH, tileW]);
+  let output: import('onnxruntime-web/webgpu').Tensor | undefined;
   try {
     const results = await loaded.session.run({
       [loaded.inputName]: inputTensor,
     });
-    const output = results[loaded.outputName];
+    output = results[loaded.outputName];
     const [outN, outC, outH, outW] = output.dims as number[];
     void outN;
     void outC;
 
     const outPixels = outH * outW;
     const outData = output.data as Float32Array;
-    const outRgba = new Uint8ClampedArray(outPixels * 4);
+    const outRgba = new Uint8ClampedArray(new ArrayBuffer(outPixels * 4));
 
     for (let i = 0; i < outPixels; i++) {
       const r = outData[i];
@@ -328,7 +334,10 @@ async function inferTile(
 
     return outRgba;
   } finally {
+    // Dispose BOTH tensors — on WebGPU each holds GPU memory until released,
+    // and multi-tile / batch runs would otherwise accumulate allocations.
     inputTensor.dispose?.();
+    output?.dispose?.();
   }
 }
 
@@ -411,25 +420,18 @@ export async function upscaleWithAi(
               0
             );
 
-          // Blit only the core (non-overlap) region of this tile result.
-          const coreW = Math.min(
-            tile.outW - tile.cropX,
-            (srcW * AI_NATIVE_SCALE) - tile.outX - tile.cropX
-          );
-          const coreH = Math.min(
-            tile.outH - tile.cropY,
-            (srcH * AI_NATIVE_SCALE) - tile.outY - tile.cropY
-          );
+          // Blit exactly this tile's core (non-overlap) region — tiles were
+          // planned so the cores cover the output canvas exactly once.
           bigCtx.drawImage(
             outCanvas,
             tile.cropX,
             tile.cropY,
-            coreW,
-            coreH,
+            tile.coreW,
+            tile.coreH,
             tile.outX + tile.cropX,
             tile.outY + tile.cropY,
-            coreW,
-            coreH
+            tile.coreW,
+            tile.coreH
           );
         } finally {
           releaseCanvas(outCanvas);

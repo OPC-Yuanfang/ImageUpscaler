@@ -9,11 +9,11 @@ import type { Tile } from './types';
  * - `outX/outY/outW/outH` where the tile's padded 4x result lands in the
  *   output canvas (input crop scaled by `scaleFactor`);
  * - `cropX/cropY` the offset inside that padded result marking the start of
- *   the region this tile is responsible for (i.e. the area without the
- *   blending overlap).
- *
- * Concatenating every tile's cropped region covers the whole output exactly
- * once — no seams, no gaps.
+ *   the core (non-overlap) region this tile is responsible for;
+ * - `coreW/coreH` the EXACT size of that core region:
+ *   `(min(width, inX + step) - inX) * scaleFactor` (and the same for height),
+ *   so concatenating every tile's core covers the whole output exactly once
+ *   — no seams, no gaps, no repeated overwrites.
  */
 export function computeTiles(
   width: number,
@@ -50,6 +50,10 @@ export function computeTiles(
       const cropX = (inX - inX0) * scaleFactor;
       const cropY = (inY - inY0) * scaleFactor;
 
+      // Exact core size: this tile's responsibility area in output pixels
+      const coreW = (Math.min(width, inX + step) - inX) * scaleFactor;
+      const coreH = (Math.min(height, inY + step) - inY) * scaleFactor;
+
       tiles.push({
         inX: inX0,
         inY: inY0,
@@ -61,6 +65,8 @@ export function computeTiles(
         outH,
         cropX,
         cropY,
+        coreW,
+        coreH,
       });
     }
   }

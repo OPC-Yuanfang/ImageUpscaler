@@ -90,7 +90,7 @@
 
 ### 3.1 公开首页（`/[locale]`）模块顺序
 
-1. **精简顶部导航（Header）**：Logo + 品牌名（读取 `envConfigs.app_name`）、锚点导航（`Upscaler` / `Use Cases` / `How It Works` / `FAQ`）、语言切换（`en` / `zh`）、明暗切换、主操作按钮（`Start Upscaling` 平滑定位到 `#workbench`）。
+1. **精简顶部导航（Header）**：Logo + 品牌名（读取 `envConfigs.app_name`）、锚点导航（`Upscaler` / `Use Cases` / `How It Works` / `FAQ`）、明暗切换、主操作按钮（`Start Upscaling` 平滑定位到 `#workbench`）；按用户要求**只做英文单语**，不显示语言切换器。
 2. **首屏交互工作台（Hero + Workbench，`#workbench`）**：
    - 简洁 H1 + 1 句核心价值说明（聚焦免费、免登录、本地隐私、无水印、单图/批量）。
    - **左右分栏核心区**（桌面双栏，移动端垂直堆叠，上传/操作区优先触达）：
@@ -114,9 +114,9 @@
 ### 3.2 其余页面处理
 
 - **`/[locale]/pricing`**：改为 `Free & Open Access` 透明说明页（说明免费边界、批量上限、隐私与广告支持，附「Open Upscaler」主按钮），与首页口径 100% 一致。
-- **法律页（`privacy-policy`、`terms-of-service`、`cookie-policy`，en + zh）**：如实披露图片在用户浏览器本地处理不上传服务器；说明登录/设置功能（若使用）与 AdSense/Cookie 同意机制。
+- **法律页（`privacy-policy`、`terms-of-service`、`cookie-policy`，英文）**：如实披露图片在用户浏览器本地处理不上传服务器；说明登录/设置功能（若使用）与 AdSense/Cookie 同意机制。
 - **SEO 与技术路由**：
-  - `app/src/app/robots.ts` 与 `app/src/app/sitemap.ts`（覆盖首页、`/zh`、`/pricing`、法律页）；
+  - `app/src/app/robots.ts` 与 `app/src/app/sitemap.ts`（覆盖英文首页、`/pricing`、法律页）；
   - 首页与 `/pricing` 完整 `generateMetadata`（title、description、canonical、OG、Twitter、hrefLang）；
   - 首页注入合法的 `WebApplication` 与 `FAQPage` JSON-LD（字段严格对应页面可见内容，不编造评分/评论数）。
 

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter, Libre_Baskerville, Noto_Serif_SC } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
 import { ThemeProvider } from 'next-themes';
 
 import { envConfigs } from '@/config';
-import { locales } from '@/config/locale';
+import { baseUrl } from '@/config/locale';
 import { Ads } from '@/components/ads';
 import { Analytics } from '@/components/analytics';
 import { ConsentProvider } from '@/components/consent/consent-provider';
@@ -15,26 +15,43 @@ import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const libreBaskerville = Libre_Baskerville({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif-display',
-});
-const notoSerifSC = Noto_Serif_SC({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-serif-sc',
-  preload: false,
-});
+
+const title = 'Free AI Image Upscaler Online — Real-ESRGAN in Your Browser';
+const description =
+  'Upscale and enhance photos up to 4× with Real-ESRGAN AI running 100% locally in your browser. Free, no sign-up, no watermarks, batch up to 10 images with ZIP export. PNG, JPG and WebP supported.';
 
 export const metadata: Metadata = {
-  title: envConfigs.app_name,
-  description: envConfigs.app_description,
+  metadataBase: new URL(baseUrl),
+  title: {
+    default: title,
+    template: `%s · ${envConfigs.app_name}`,
+  },
+  description,
   icons: {
     icon: '/favicon.svg',
     shortcut: '/favicon.svg',
     apple: '/favicon.svg',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: envConfigs.app_name,
+    title,
+    description,
+    url: baseUrl,
+    images: [
+      {
+        url: '/samples/general-after.webp',
+        width: 1280,
+        height: 960,
+        alt: 'Before and after comparison of a photo upscaled 4× with Real-ESRGAN',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: ['/samples/general-after.webp'],
   },
 };
 
@@ -44,23 +61,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const locale = await getLocale();
-  const appUrl = envConfigs.app_url || '';
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <head>
-        {locales.map((loc) => (
-          <link
-            key={loc}
-            rel="alternate"
-            hrefLang={loc}
-            href={`${appUrl}${loc === 'en' ? '' : `/${loc}`}`}
-          />
-        ))}
-      </head>
-      <body
-        className={`${inter.variable} ${libreBaskerville.variable} ${notoSerifSC.variable} font-sans antialiased`}
-      >
+      <body className={`${inter.variable} font-sans antialiased`}>
         {/* ConsentProvider must wrap every gated-script consumer (Ads,
             Analytics) — they live outside ThemeProvider. The banner itself
             is rendered from the [locale] layout where i18n is available. */}

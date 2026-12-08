@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "My App",
-    "description": "Ship your SaaS faster"
+    "title": "ImageUpscaler — Free AI Image Upscaler Online",
+    "description": "Upscale photos up to 4× with Real-ESRGAN running 100% locally in your browser. Free, no sign-up, no watermarks."
   },
   "sign": {
     "sign_in_title": "Sign In",
@@ -98,15 +98,16 @@
     "get_started": "Get Started",
     "theme_light": "Light",
     "theme_dark": "Dark",
-    "theme_system": "System"
+    "theme_system": "System",
+    "start_upscaling": "Start Upscaling"
   },
   "pages": {
     "back_to_home": "Back to home",
     "last_updated": "Last updated"
   },
   "not_found": {
-    "message": "Page not found",
-    "back_home": "Back to home"
+    "message": "The page you're looking for doesn't exist or has moved.",
+    "back_home": "Back to the upscaler"
   },
   "error": {
     "title": "Oops",

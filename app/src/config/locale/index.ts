@@ -2,15 +2,18 @@ import { envConfigs } from '..';
 
 export const localeNames: Record<string, string> = {
   en: 'English',
-  zh: '中文',
 };
 
-export const locales = ['en', 'zh'];
+export const locales = ['en'];
 
-export const defaultLocale = envConfigs.locale || 'en';
+export const defaultLocale = 'en';
 
 export const localePrefix = 'as-needed' as const;
 
 export const localeDetection = false;
 
 export const localeMessagesPaths = ['common', 'settings', 'admin', 'landing', 'cookies'];
+
+export const isMultilingual = locales.length > 1;
+
+export const baseUrl = envConfigs.app_url || 'http://localhost:3000';

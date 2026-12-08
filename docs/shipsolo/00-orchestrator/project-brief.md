@@ -9,7 +9,7 @@
 
 ## 1. 目标与定位
 
-打造一个面向英语全球搜索流量（同时完整支持中英双语）的**免费在线图片无损感高清放大工具站（`free-open+ads`）**：
+打造一个面向英语全球搜索流量的**纯英文免费在线 AI 图片高清放大工具站（`free-open+ads`）**：
 
 - **核心用户任务**：访客无需注册登录，打开首页即可上传 1 张或批量上传多张低清/像素化/压缩模糊图片，选择放大倍率（`2×` / `4×` / 目标分辨率 preset）、场景增强预设与导出格式（`PNG` / `JPG` / `WEBP`），在浏览器内秒级完成高清放大与锐化，通过交互式前后滑块和局部放大镜验证效果后无水印下载。
 - **商业与运营模式**：沿用账本已确认的 `free-open+ads` 预设——工具完全免费开放、无水印、免登录，靠高匹配度搜索流量与合规广告（复用模板内建的 Google AdSense + Cookie 同意门控 + `/ads.txt`）变现，首版不挂虚构付费套餐或 VIP 墙。
@@ -52,7 +52,7 @@
 ## 4. 模板与环境配置基线（单一引用源）
 
 - **模板源码**：`app/`（`shipany-vinext`，复用说明见 `app/TEMPLATE-REUSE.md`，工程约束见 `app/AGENTS.md`）。
-- **已启用模板能力**：Next.js App Router（vinext）、`next-intl`（`en` 默认 + `zh`）、`next-themes`（明暗模式）、`Ads` + `ConsentProvider` + `/ads.txt`、`Analytics`、法律静态页 MDX、保留既有 `/sign-in`、`/settings`、`/admin` 路由不破坏。
+- **已启用模板能力**：Next.js App Router（vinext）、`next-intl`（单语 `en`，隐藏语言切换器）、`next-themes`（明暗模式）、`Ads` + `ConsentProvider` + `/ads.txt`、`Analytics`、英文法律静态页 MDX、保留既有 `/sign-in`、`/settings`、`/admin` 路由不破坏。
 - **已知模板缺陷纳入本轮顺手修复**：`app/src/app/[locale]/not-found.tsx` 使用了客户端国际化 `Link`，缺失静态资源回退时易触发 `IntlContext` 500（见 `.agents/skills/00-orchestrator/references/template-reuse.md` 2026-11-19 记录），本轮一并改为安全静态链接。
 - **外部配置现状（2026-12-08 核对 `app/.env.development` 与本地 SQLite）**：
   - 本地开发基础项（`DATABASE_PROVIDER=sqlite`、`DATABASE_URL`、`AUTH_SECRET`、`NEXT_PUBLIC_APP_NAME=ImageUpscaler`）：**已配置**。

@@ -102,9 +102,10 @@ describe('computeTiles', () => {
     const tileSize = 128;
     const pad = 16;
     const step = tileSize - pad;
+    const scaleFactor = 4;
     const width = 300;
     const height = 200;
-    const tiles = computeTiles(width, height, tileSize, pad, 4);
+    const tiles = computeTiles(width, height, tileSize, pad, scaleFactor);
 
     // Expected grid: ceil((300-16)/112) = 3 cols, ceil((200-16)/112) = 2 rows
     assert.equal(tiles.length, 6);
@@ -115,31 +116,55 @@ describe('computeTiles', () => {
       assert.ok(t.inX + t.inW <= width);
       assert.ok(t.inY + t.inH <= height);
       // Output placement derived from input crop by scale factor
-      assert.equal(t.outX, t.inX * 4);
-      assert.equal(t.outY, t.inY * 4);
-      assert.equal(t.outW, t.inW * 4);
-      assert.equal(t.outH, t.inH * 4);
+      assert.equal(t.outX, t.inX * scaleFactor);
+      assert.equal(t.outY, t.inY * scaleFactor);
+      assert.equal(t.outW, t.inW * scaleFactor);
+      assert.equal(t.outH, t.inH * scaleFactor);
       // Core region offset matches padding on interior edges
-      assert.equal(t.cropX, (Math.max(0, t.inX) - t.inX) * 4 + (t.inX > 0 ? pad * 4 : 0));
       assert.ok(t.cropX >= 0 && t.cropY >= 0);
+      // Core region stays inside the tile's padded result
+      assert.ok(t.cropX + t.coreW <= t.outW);
+      assert.ok(t.cropY + t.coreH <= t.outH);
+      // Exact core size formula (grid origin = padded crop + crop offset)
+      const gridX = t.inX + t.cropX / scaleFactor;
+      const gridY = t.inY + t.cropY / scaleFactor;
+      assert.equal(
+        t.coreW,
+        (Math.min(width, gridX + step) - gridX) * scaleFactor
+      );
+      assert.equal(
+        t.coreH,
+        (Math.min(height, gridY + step) - gridY) * scaleFactor
+      );
     }
 
-    // Every source pixel is covered by at least one tile's core region
-    const covered = new Uint8Array(width * height);
+    // Every output pixel is covered by exactly one tile's core region
+    const outW = width * scaleFactor;
+    const outH = height * scaleFactor;
+    const covered = new Uint8Array(outW * outH);
     for (const t of tiles) {
-      const coreX = t.inX + t.cropX / 4;
-      const coreY = t.inY + t.cropY / 4;
-      const coreW = Math.min(t.inW - t.cropX / 4, width - coreX);
-      const coreH = Math.min(t.inH - t.cropY / 4, height - coreY);
-      for (let y = coreY; y < coreY + coreH; y++) {
-        for (let x = coreX; x < coreX + coreW; x++) {
-          covered[y * width + x] = 1;
+      const coreX = t.outX + t.cropX;
+      const coreY = t.outY + t.cropY;
+      assert.ok(coreX >= 0 && coreY >= 0);
+      assert.ok(coreX + t.coreW <= outW, 'core must not exceed output width');
+      assert.ok(coreY + t.coreH <= outH, 'core must not exceed output height');
+      for (let y = coreY; y < coreY + t.coreH; y++) {
+        for (let x = coreX; x < coreX + t.coreW; x++) {
+          covered[y * outW + x] += 1;
         }
       }
     }
-    let total = 0;
-    for (let i = 0; i < covered.length; i++) total += covered[i];
-    assert.equal(total, width * height, 'tiles must cover every pixel exactly once');
+    let once = 0;
+    let more = 0;
+    let zero = 0;
+    for (let i = 0; i < covered.length; i++) {
+      if (covered[i] === 1) once++;
+      else if (covered[i] === 0) zero++;
+      else more++;
+    }
+    assert.equal(zero, 0, 'no output pixel may be left uncovered');
+    assert.equal(more, 0, 'no output pixel may be covered more than once');
+    assert.equal(once, outW * outH, 'every output pixel covered exactly once');
   });
 
   it('returns no tiles for degenerate inputs', () => {

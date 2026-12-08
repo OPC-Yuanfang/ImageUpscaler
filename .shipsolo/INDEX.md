@@ -10,7 +10,7 @@
 
 - 名称 / 做站词：ImageUpscaler（project_id: ImageUpscaler）
 - 一句话目标与用户问题：参考 imgupscaler.ai 打造免费、免登录、无水印的浏览器端在线图片高清放大工具站，解决低清/模糊/像素化图片放大与批量清晰化需求
-- 目标市场 / 内容语言：英语·全球（默认 en，同步提供 zh）
+- 目标市场 / 内容语言：英语·全球（只做英文，单语 en，隐藏语言切换器）
 - 站点类型 / 种子关键词：工具站；ImageUpscaler
 - 域名：可空；发布前补齐
 - 模板 / 技术约束：shipany-vinext（源码 app/，复用说明 app/TEMPLATE-REUSE.md），0708 由 GLM-5.3-Flash 实现、总控 GLM-5.4 审查

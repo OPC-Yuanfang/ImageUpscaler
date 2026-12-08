@@ -73,6 +73,10 @@ export interface Tile {
   outH: number;
   cropX: number;
   cropY: number;
+  /** Exact core (non-overlap) region width in output pixels. */
+  coreW: number;
+  /** Exact core (non-overlap) region height in output pixels. */
+  coreH: number;
 }
 
 export type FileValidationErrorCode =
