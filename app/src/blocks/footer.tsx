@@ -20,7 +20,7 @@ export async function Footer() {
       ],
     },
     {
-      title: t('footer.free_access'),
+      title: t('footer.access'),
       links: [{ label: t('footer.free_access'), href: '/pricing' }],
     },
     {

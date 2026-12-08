@@ -8,7 +8,7 @@
   },
   "hero": {
     "headline": "AI Image Upscaler Online Free",
-    "subheadline": "Upscale photos up to 4× with Real-ESRGAN running 100% locally in your browser. No sign-up, no watermarks, nothing uploaded — free batch up to 10 images."
+    "subheadline": "Upscale photos up to 4× with Real-ESRGAN right in your browser. Free, private, no sign-up or watermarks — batch up to 10 images."
   },
   "workbench": {
     "samples_title": "See what the AI can do — drag the handle",
@@ -22,12 +22,12 @@
     "scale_label": "Scale",
     "scale_2x": "2×",
     "scale_4x": "4×",
-    "scale_hd": "HD 1080p",
-    "scale_4k": "4K UHD",
+    "scale_hd": "HD",
+    "scale_4k": "4K",
     "format_label": "Output Format",
     "quality_label": "Quality",
-    "mode_single": "Single Image",
-    "mode_batch": "Batch (Up to 10)",
+    "mode_single": "Single",
+    "mode_batch": "Batch (≤10)",
     "batch_free": "Free",
     "upload_button": "Upload Image",
     "upload_button_batch": "Select Images",
@@ -239,7 +239,8 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "cookie_policy": "Cookie Policy",
-    "cookie_settings": "Cookie Settings"
+    "cookie_settings": "Cookie Settings",
+    "access": "Access"
   },
   "pricing": {
     "title": "Free & Open Access",

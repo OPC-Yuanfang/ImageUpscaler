@@ -118,7 +118,9 @@ export function BeforeAfterSlider({
   const zoomLayer = (src: string) => (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* Scale about the center, then translate the pan point to the middle
-          (CSS applies transforms right-to-left: translate first, then scale). */}
+          (CSS applies transforms right-to-left: translate first, then scale).
+          object-cover avoids the checkerboard leaking in at letterboxed
+          edges of the zoomed panes. */}
       <div
         className="absolute inset-0"
         style={{
@@ -132,7 +134,7 @@ export function BeforeAfterSlider({
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="absolute inset-0 size-full object-contain"
+          className="absolute inset-0 size-full object-cover"
         />
       </div>
     </div>

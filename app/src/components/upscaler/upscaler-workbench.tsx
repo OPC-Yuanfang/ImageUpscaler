@@ -54,6 +54,7 @@ interface SingleResult {
   url: string;
   beforeUrl: string;
   filename: string;
+  format: OutputFormat;
   width: number;
   height: number;
   originalWidth: number;
@@ -80,6 +81,7 @@ interface BatchItem {
     url: string;
     blob: Blob;
     filename: string;
+    format: OutputFormat;
     width: number;
     height: number;
     outputSize: number;
@@ -190,6 +192,7 @@ export function UpscalerWorkbench() {
             url,
             beforeUrl: previewUrl,
             filename: buildOutputFilename(file.name, scale, format),
+            format: outcome.format,
             width: outcome.width,
             height: outcome.height,
             originalWidth: outcome.originalWidth,
@@ -358,6 +361,7 @@ export function UpscalerWorkbench() {
                     url,
                     blob: outcome.blob,
                     filename: buildOutputFilename(item.file.name, scale, format),
+                    format: outcome.format,
                     width: outcome.width,
                     height: outcome.height,
                     outputSize: outcome.outputSize,
@@ -430,6 +434,7 @@ export function UpscalerWorkbench() {
         url: previewItem.result.url,
         beforeUrl: previewItem.previewUrl,
         filename: previewItem.result.filename,
+        format: previewItem.result.format,
         width: previewItem.result.width,
         height: previewItem.result.height,
         originalWidth: previewItem.originalWidth,
@@ -442,6 +447,11 @@ export function UpscalerWorkbench() {
         alreadyTargetOrLarger: false,
       }
     : null);
+
+  // The download must reflect the format that was actually generated, not the
+  // currently selected one (which may not have been re-run yet).
+  const resultFormatLabel =
+    showUserCompare?.format === 'jpeg' ? 'JPG' : showUserCompare?.format?.toUpperCase();
 
   const stageLabel = useMemo(() => {
     if (!progress) return '';
@@ -527,12 +537,12 @@ export function UpscalerWorkbench() {
           href={showUserCompare.url}
           download={showUserCompare.filename}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white',
-            'bg-primary hover:bg-primary/90'
+            'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold',
+            'bg-primary text-primary-foreground hover:bg-primary/90'
           )}
         >
           <Download className="size-4" />
-          {t('workbench.download', { format: format.toUpperCase() })}
+          {t('workbench.download', { format: resultFormatLabel })}
         </a>
         {result && source && (
           <button
@@ -578,13 +588,13 @@ export function UpscalerWorkbench() {
             type="button"
             onClick={() => setSampleId(sample.id)}
             className={cn(
-              'rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors',
+              'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
               sampleId === sample.id
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-secondary text-secondary-foreground hover:bg-accent'
             )}
           >
-            {sample.id}
+            {sample.id.charAt(0).toUpperCase() + sample.id.slice(1)}
           </button>
         ))}
       </div>
@@ -636,7 +646,7 @@ export function UpscalerWorkbench() {
                   type="button"
                   onClick={() => setMode(value)}
                   className={cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    'rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
                     mode === value
                       ? 'bg-card text-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground'
@@ -703,7 +713,7 @@ export function UpscalerWorkbench() {
                     type="button"
                     onClick={() => setScale(value)}
                     className={cn(
-                      'rounded-lg border px-2 py-1.5 text-sm font-medium transition-colors',
+                      'rounded-lg border px-2 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
                       scale === value
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border hover:bg-accent'
