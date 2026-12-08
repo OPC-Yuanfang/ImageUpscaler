@@ -1,0 +1,82 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# deploy
+.vercel
+
+# editors
+.idea
+.vscode
+.cursor
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env — local files hold secrets, never commit (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# database
+# /drizzle/ (generated migrations) is deliberately NOT ignored: each project
+# cloned from this template owns its migration history. Commit migrations only
+# when your deployment flow needs them (db:migrate / wrangler d1 migrations);
+# the template itself ships none — the dialect schema templates are the
+# source of truth for structure.
+/data/
+src/config/db/schema.ts
+
+# npm (project uses pnpm)
+package-lock.json
+
+# vinext / vite build output
+/dist/
+/.vinext/
+/.wrangler/
+/worker/
+
+# Template-local Cloudflare config stays ignored so this repository cannot
+# carry an existing project's resources. Real projects must commit their
+# public production config once: git add -f wrangler.jsonc
+# Keep credentials in Worker Secrets, never in this JSONC file.
+wrangler.jsonc
+.env.production
+
+# skills installed via `npx skills add` — keep project-owned skills tracked
+/.agents/
+/.claude/skills/migrate-to-vinext
+skills-lock.json
+
+# user-uploaded files from local dev (ticket attachments etc.)
+public/uploads/
+
+# Waffo provisioning templates — hold merchant private keys.
+# Fill from scripts/waffo.config.example.jsonc (the example stays tracked).
+scripts/waffo.config.*.jsonc
+!scripts/waffo.config.example.jsonc
+!.env.*.example

@@ -1,0 +1,15 @@
+{
+  "id": "00-orchestrator",
+  "difficulty": "medium",
+  "accounts": [],
+  "env": [],
+  "browserSessions": [],
+  "blockingRules": [
+    "用户目标无法判断或存在影响范围的关键冲突时，集中确认最小问题",
+    "实际动作缺少必要授权或权限时，只暂停该动作，不伪造完成"
+  ],
+  "canContinueWithout": [
+    "启动与内部准备无需所有阶段的账号、密钥或批准文件",
+    "按已有需求、配置与授权安排适用工作，未确定项注明影响"
+  ]
+}

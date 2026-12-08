@@ -1,0 +1,89 @@
+name: Check and deploy Cloudflare Worker
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  check-build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Serial main runs keep an in-flight deployment alive. Queued old commits
+    # still check main immediately before publishing; Actions queue order varies.
+    concurrency:
+      group: cloudflare-${{ github.ref == 'refs/heads/main' && 'production' || github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Locate application (workflow always stays at the Git root)
+        id: project
+        shell: bash
+        run: |
+          if [[ -f vite.config.ts && -f package.json ]]; then
+            echo 'dir=.' >> "$GITHUB_OUTPUT"
+          elif [[ -f app/vite.config.ts && -f app/package.json ]]; then
+            echo 'dir=app' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Expected a vinext project at the repository root or app/.' >&2
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
+        with:
+          package_json_file: ${{ steps.project.outputs.dir }}/package.json
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.21.0'
+          cache: pnpm
+          cache-dependency-path: ${{ steps.project.outputs.dir }}/pnpm-lock.yaml
+
+      - name: Install all build dependencies
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: pnpm install --frozen-lockfile --prod=false
+
+      - name: Isolated checks
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: pnpm ci:check
+
+      - name: Validate committed production configuration
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CF_DEPLOY_ENABLED == 'true'
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          git ls-files --error-unmatch wrangler.jsonc > /dev/null
+          node scripts/cf-config.mjs validate
+
+      - name: Production build (no deployment credentials)
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: pnpm cf:build
+
+      - name: Verify this commit is still main
+        id: main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CF_DEPLOY_ENABLED == 'true'
+        working-directory: ${{ steps.project.outputs.dir }}
+        env:
+          CF_DEPLOY_ENABLED: ${{ vars.CF_DEPLOY_ENABLED }}
+        run: node scripts/cf-deploy-guard.mjs
+
+      - name: Deploy the checked build
+        if: steps.main.outputs.current == 'true'
+        working-directory: ${{ steps.project.outputs.dir }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          pnpm exec vinext deploy --skip-build
+
+      - name: Check public URL
+        if: steps.main.outputs.current == 'true'
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: node scripts/cf-smoke.mjs

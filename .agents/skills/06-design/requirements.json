@@ -1,0 +1,21 @@
+{
+  "id": "06-design",
+  "difficulty": "high",
+  "accounts": [],
+  "env": [],
+  "browserSessions": [],
+  "optionalTools": [
+    "Stitch：按选择的操作方式检查 STITCH_API_KEY 或浏览器登录态",
+    "Figma：仅在使用时检查账号及所需访问权限",
+    "本地 HTML/CSS 与必要轻量 JS：默认原型形式；具体交付与检查规则见 SKILL.md",
+    "网站 Logo：可用本地 SVG 制作；位图方案使用可用图像生成/编辑工具交付透明 PNG，不要求额外工具账号"
+  ],
+  "blockingRules": [
+    "关键用户任务或不可改变的约束不清，影响正确设计时确认最小问题"
+  ],
+  "canContinueWithout": [
+    "使用需求、现有文字和组件，不强制独立 PRD 或冻结文案文件",
+    "已有方向直接继承，无指定方向时可先提出方案",
+    "可选 HTML/CSS 或约定真源，工具权限缺失时使用合适替代形式并注明检查边界"
+  ]
+}

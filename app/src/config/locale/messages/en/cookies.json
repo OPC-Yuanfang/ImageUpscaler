@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "title": "We value your privacy",
+    "description_both": "We use essential cookies to run the site, and optional ones for analytics and advertising — only with your permission.",
+    "description_analytics": "We use essential cookies to run the site, and optional ones for analytics — only with your permission.",
+    "description_marketing": "We use essential cookies to run the site, and optional ones for advertising — only with your permission.",
+    "policy_label": "Cookie Policy",
+    "accept_all": "Accept all",
+    "reject": "Reject optional",
+    "customize": "Customize",
+    "save_preferences": "Save preferences",
+    "necessary_label": "Strictly necessary",
+    "necessary_hint": "Sign-in, security, remembering your choices. Always on.",
+    "analytics_label": "Analytics",
+    "analytics_hint": "Google Analytics — helps us understand how the site is used.",
+    "marketing_label": "Advertising",
+    "marketing_hint": "Google AdSense — may personalize the ads you see."
+  }
+}

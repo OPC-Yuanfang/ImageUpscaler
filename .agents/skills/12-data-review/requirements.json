@@ -1,0 +1,19 @@
+{
+  "id": "12-data-review",
+  "difficulty": "medium",
+  "accounts": [
+    "按本次选定平台与实际操作需要准备，不构成全量必备项"
+  ],
+  "env": [],
+  "browserSessions": [
+    "仅在实际操作对应后台时需要；可用 CLI/API 不强制浏览器登录"
+  ],
+  "blockingRules": [
+    "没有证据不能作结论性商业判断，不编造流量、转化或费用"
+  ],
+  "canContinueWithout": [
+    "按可获得且相关的数据复盘，不要求全部平台",
+    "数据不足可交观察结果和补数建议，不强制 Kill/Iterate/Scale",
+    "区分缺失、平台延迟、估计与真实数据"
+  ]
+}

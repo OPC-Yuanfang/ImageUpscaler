@@ -1,0 +1,5 @@
+# 项目级配置。模型与推理强度继承当前主会话。
+# 实际并发、权限和角色发现受当前客户端与运行环境限制。
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 1

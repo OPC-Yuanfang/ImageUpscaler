@@ -1,0 +1,15 @@
+{
+  "id": "02-product",
+  "difficulty": "low",
+  "accounts": [],
+  "env": [],
+  "browserSessions": [],
+  "blockingRules": [
+    "关键用户任务、业务规则或范围歧义影响正确验收且无法合理判断时，列最小问题"
+  ],
+  "canContinueWithout": [
+    "直接承接用户需求或合并成果，不要求单独 01 报告",
+    "技术栈、账号、密钥与精确市场数据不足不自动阻塞 PRD",
+    "引用实际配置，不要求未选择阶段的成果"
+  ]
+}

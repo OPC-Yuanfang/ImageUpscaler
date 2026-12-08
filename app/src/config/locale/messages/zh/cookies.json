@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "title": "我们重视您的隐私",
+    "description_both": "我们使用必要 Cookie 维持网站运行；分析与广告类 Cookie 仅在您允许后启用。",
+    "description_analytics": "我们使用必要 Cookie 维持网站运行；分析类 Cookie 仅在您允许后启用。",
+    "description_marketing": "我们使用必要 Cookie 维持网站运行；广告类 Cookie 仅在您允许后启用。",
+    "policy_label": "Cookie 政策",
+    "accept_all": "全部接受",
+    "reject": "拒绝可选",
+    "customize": "自定义",
+    "save_preferences": "保存偏好",
+    "necessary_label": "严格必要",
+    "necessary_hint": "登录、安全与偏好记忆，始终启用。",
+    "analytics_label": "统计分析",
+    "analytics_hint": "Google Analytics，帮助我们了解网站的使用情况。",
+    "marketing_label": "广告",
+    "marketing_hint": "Google AdSense，可能用于个性化广告展示。"
+  }
+}

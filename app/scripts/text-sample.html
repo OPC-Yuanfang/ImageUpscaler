@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 900px; overflow: hidden; background: #eef1f5; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1a2332; }
+  .card {
+    width: 1080px; height: 840px; margin: 30px auto; background: #ffffff;
+    border-radius: 14px; border: 1px solid #d9dfe8; overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06);
+  }
+  .header {
+    background: #16324f; color: #ffffff; padding: 34px 46px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { font-size: 30px; font-weight: 700; letter-spacing: 0.5px; }
+  .brand small { display: block; font-size: 14px; font-weight: 400; color: #b9c9da; margin-top: 6px; letter-spacing: 2px; }
+  .invoice-no { text-align: right; font-size: 15px; line-height: 1.55; color: #d7e2ee; }
+  .invoice-no b { color: #ffffff; font-size: 18px; }
+  .meta { display: flex; padding: 26px 46px; gap: 60px; border-bottom: 2px solid #e4e9f0; }
+  .meta div { font-size: 14.5px; line-height: 1.65; color: #4a5a6e; }
+  .meta b { color: #16324f; font-size: 15.5px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th {
+    background: #f0f4f9; color: #3c4c61; text-align: left; font-size: 14px;
+    letter-spacing: 1.2px; padding: 14px 46px; border-bottom: 2px solid #d9dfe8;
+  }
+  td { padding: 13px 46px; font-size: 16px; border-bottom: 1px solid #e8edf3; color: #2a3948; }
+  td.num, th.num { text-align: right; }
+  td.qty, th.qty { text-align: center; }
+  .total-row td { font-weight: 700; font-size: 17px; background: #f7fafc; }
+  .notes { padding: 22px 46px; font-size: 13.5px; line-height: 1.7; color: #5c6b7e; }
+  .notes b { color: #2a3948; }
+  .footer { padding: 18px 46px; font-size: 12.5px; color: #8494a6; border-top: 1px solid #e4e9f0; letter-spacing: 0.3px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand">
+        Northstar Studio
+        <small>DESIGN &amp; ENGINEERING SERVICES</small>
+      </div>
+      <div class="invoice-no">
+        Quarterly Project Invoice<br>
+        <b>No. NS-2026-0417</b><br>
+        Issued December 8, 2026
+      </div>
+    </div>
+    <div class="meta">
+      <div>
+        <b>Billed To</b><br>
+        Harborlight Publishing Ltd.<br>
+        482 Beacon Street, Suite 12<br>
+        Boston, MA 02116
+      </div>
+      <div>
+        <b>Project</b><br>
+        Catalog Redesign, Phase II<br>
+        Contact: M. Alvarez<br>
+        Terms: Net 30 days
+      </div>
+      <div>
+        <b>Payment</b><br>
+        Bank transfer (ACH)<br>
+        Reference: NS-0417-Q4<br>
+        Due: January 7, 2027
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ITEM DESCRIPTION</th>
+          <th class="qty">QTY</th>
+          <th class="num">RATE</th>
+          <th class="num">AMOUNT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Editorial layout system — master grids &amp; templates</td>
+          <td class="qty">18 h</td>
+          <td class="num">$ 145.00</td>
+          <td class="num">$ 2,610.00</td>
+        </tr>
+        <tr>
+          <td>Cover art direction &amp; three revision rounds</td>
+          <td class="qty">9 h</td>
+          <td class="num">$ 160.00</td>
+          <td class="num">$ 1,440.00</td>
+        </tr>
+        <tr>
+          <td>Print-ready PDF export &amp; prepress coordination</td>
+          <td class="qty">6 h</td>
+          <td class="num">$ 120.00</td>
+          <td class="num">$ 720.00</td>
+        </tr>
+        <tr class="total-row">
+          <td>TOTAL DUE (USD)</td>
+          <td class="qty">33 h</td>
+          <td class="num"></td>
+          <td class="num">$ 4,770.00</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="notes">
+      <b>Notes</b> — Pricing applies to the agreed statement of work dated October 28, 2026.
+      Additional revisions beyond the included rounds are billed at the standard hourly rate.
+      Please reference invoice number NS-2026-0417 with your payment.
+    </div>
+    <div class="footer">
+      Northstar Studio · 77 Meridian Ave, Portland, OR 97205 · billing@northstar-studio.example · +1 (503) 555-0184
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  // Waffo 商品白名单（唯一被脚本消费的部分）
+  // 由 `pnpm waffo:setup --init --env={test|prod}` 从对应 .env 文件 + pricing.ts 生成
+  //
+  // 数据来源约定：
+  // - merchant / store / environment 段是 .env 的快照视图，仅供查看——
+  //   修改请去 .env（WAFFO_MERCHANT_ID 等），脚本不读本段的值（私钥永不回显）
+  // - WAFFO_STORE_ID 由脚本在 --apply 建店后回填进 .env，本文件 store.id 同步更新
+  // - waffoProductId 由脚本在 --apply 后回填到对应条目；
+  //   回填后条目仍参与同步（价格变更原位更新，prod 环境自动发布），
+  //   手动在 Waffo 后台建过商品才需要自己填 PROD_xxx
+  // - 行尾注释是目录快照（名称 · 类型/周期 · 价格 · 积分），运行时从目录推导
+  "environment": "test",
+
+  "merchant": {
+    // 快照：来自 .env 的 WAFFO_MERCHANT_ID
+    "merchantId": "MER_xxxxxxxxxxxx",
+    // 私钥永不回显——见 .env 的 WAFFO_PRIVATE_KEY
+    "privateKey": "",
+  },
+
+  "store": {
+    // 快照：来自 .env 的 WAFFO_STORE_ID / WAFFO_STORE_NAME
+    "id": "",
+    "name": "My SaaS",
+  },
+
+  // 只有列出来的才会创建/同步；目录里未列的商品跳过、不报错
+  "products": [
+    { "catalogId": "starter_monthly" }, // Starter Monthly · subscription/monthly · USD 9.00 · 5000 credits
+    { "catalogId": "pro_monthly" }, // Pro Monthly · subscription/monthly · USD 29.00 · 50000 credits
+    { "catalogId": "enterprise_monthly" }, // Enterprise Monthly · subscription/monthly · USD 99.00 · 500000 credits
+    { "catalogId": "starter_yearly" }, // Starter Yearly · subscription/yearly · USD 86.00 · 60000 credits
+    { "catalogId": "pro_yearly" }, // Pro Yearly · subscription/yearly · USD 278.00 · 600000 credits
+    { "catalogId": "enterprise_yearly" }, // Enterprise Yearly · subscription/yearly · USD 950.00 · 6000000 credits
+    { "catalogId": "starter_lifetime" }, // Starter Lifetime · onetime · USD 149.00 · 100000 credits
+    { "catalogId": "pro_lifetime" }, // Pro Lifetime · onetime · USD 499.00 · 1000000 credits
+    { "catalogId": "enterprise_lifetime" }, // Enterprise Lifetime · onetime · USD 1999.00 · 10000000 credits
+  ],
+}

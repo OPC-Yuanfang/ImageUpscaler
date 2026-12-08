@@ -1,0 +1,14 @@
+{
+  "id": "04-compliance",
+  "difficulty": "medium",
+  "accounts": [],
+  "env": [],
+  "browserSessions": [],
+  "blockingRules": [
+    "关键业务规则缺失、上游冲突或已知用途限制使草案无法成立时，列最小问题"
+  ],
+  "canContinueWithout": [
+    "未定供应商等实现事实标待补并注明落实时点，继续完整草案",
+    "03 未执行时使用实际配置；无需后台权限或真实用户数据即可起草"
+  ]
+}

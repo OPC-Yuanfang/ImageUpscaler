@@ -1,0 +1,326 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShipSolo 项目创建向导</title>
+<style>
+:root{
+  --bg:#0F172A; --fg:#F8FAFC; --card:#1B2336; --card-hover:#223049;
+  --muted:#272F42; --muted-fg:#94A3B8; --border:#3B4A63; --border-hi:#475569;
+  --accent:#22C55E; --on-accent:#0F172A; --primary:#E2E8F0; --ring:#7DD3FC;
+  --danger:#F87171; --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font:15px/1.65 'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--fg);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1100px 500px at 50% -220px,#1E293B 0%,var(--bg) 62%)}
+.wrap{max-width:760px;margin:0 auto;padding:36px 20px 120px}
+header.hero h1{font-size:23px;font-weight:600;letter-spacing:.2px;margin:0 0 4px}
+header.hero h1 .brand{font-family:var(--mono);color:var(--accent);font-weight:700}
+header.hero .kw{color:var(--muted-fg);font-size:14px}
+header.hero .kw b{color:var(--fg);font-family:var(--mono);font-weight:600;
+  background:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 8px;margin-left:6px}
+header.hero .step-hint{color:var(--muted-fg);font-size:12.5px;margin-top:6px}
+section.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:22px 22px 20px;margin-top:18px;
+  box-shadow:0 1px 0 #FFFFFF08 inset,0 10px 30px -18px #000000AA}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.sec-head .no{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;
+  border:1px solid var(--accent);border-radius:6px;padding:1px 7px;opacity:.9}
+.sec-head h2{font-size:15.5px;font-weight:600;margin:0}
+.sec-head .opt{font-size:12px;color:var(--muted-fg);margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+#stypes{grid-template-columns:repeat(3,1fr)}
+.card{appearance:none;text-align:left;font:inherit;color:var(--fg);cursor:pointer;
+  background:var(--muted);border:1px solid var(--border);border-radius:11px;
+  padding:13px 14px;display:flex;flex-direction:column;gap:3px;position:relative;
+  transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.card:hover{border-color:var(--border-hi);background:var(--card-hover);transform:translateY(-1px)}
+.card:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.card b{font-size:14px;font-weight:600}
+.card span{font-size:12.5px;color:var(--muted-fg);line-height:1.45}
+.card small{font-size:11px;color:#7C8CA5;font-family:var(--mono)}
+.card.sel{border-color:var(--accent);background:#22C55E14;
+  box-shadow:0 0 0 1px var(--accent)}
+.card.sel::after{content:'';position:absolute;top:10px;right:10px;width:16px;height:16px;
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230F172A'%3E%3Cpath d='M7.6 13.2 4.4 10l-1.1 1.1 4.3 4.3 9.1-9.1-1.1-1.1z'/%3E%3C/svg%3E") center/11px no-repeat;
+  border-radius:50%}
+.freenote,.note{font-size:12.5px;color:var(--muted-fg);border-radius:10px;padding:10px 13px;margin-top:12px}
+.freenote{margin-bottom:14px}
+.freenote{background:#7DD3FC0F;border:1px solid #7DD3FC33;color:#BFD9EA}
+label{display:block;font-size:13px;font-weight:500;color:#CBD5E1;margin:16px 0 6px}
+label:first-of-type{margin-top:2px}
+input,textarea{width:100%;font:inherit;color:var(--fg);cursor:text;caret-color:var(--accent);
+  background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:10px 13px;
+  transition:border-color .18s ease,background .18s ease}
+input::placeholder,textarea::placeholder{color:#64748B}
+input:hover,textarea:hover{border-color:var(--border-hi)}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);background:var(--card-hover);
+  box-shadow:0 0 0 3px #22C55E26}
+textarea{resize:vertical;min-height:56px}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+.custom{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--muted-fg)}
+.custom input{flex:1;padding:8px 11px;font-size:13px}
+.drop{border:1.5px dashed var(--border-hi);border-radius:12px;padding:26px 16px;text-align:center;
+  color:var(--muted-fg);font-size:13.5px;cursor:pointer;display:flex;flex-direction:column;gap:4px;
+  transition:border-color .18s ease,background .18s ease}
+.drop:hover,.drop.over{border-color:var(--accent);background:#22C55E0D;color:#CBD5E1}
+.drop small{font-size:11.5px;color:#64748B;font-family:var(--mono)}
+.file{display:flex;align-items:center;gap:10px;background:var(--muted);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;margin-top:8px;font-size:13px}
+.file .nm{flex:1;min-width:0;font-family:var(--mono);overflow-wrap:anywhere}
+.file .sz{color:var(--muted-fg);font-size:11.5px;font-family:var(--mono);white-space:nowrap}
+.file button{appearance:none;border:0;background:none;color:var(--danger);cursor:pointer;
+  font-size:17px;line-height:1;padding:2px 6px}
+.file button:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
+.draft{margin:10px 0}
+.draft label{font-size:13px;color:#CBD5E1;margin:0 0 6px}
+.draft textarea{font-family:var(--mono);font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0F172AE6;
+  backdrop-filter:blur(8px);border-top:1px solid var(--border);z-index:10}
+.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 20px}
+#err{color:var(--danger);font-size:13px;flex:1;min-width:0}
+#submit{appearance:none;border:0;border-radius:10px;cursor:pointer;font:inherit;font-weight:600;
+  background:var(--accent);color:var(--on-accent);padding:11px 28px;font-size:14.5px;
+  transition:transform .15s ease,filter .15s ease;white-space:nowrap}
+#submit:hover{filter:brightness(1.08)}
+#submit:active{transform:scale(.98)}
+#submit:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#submit:disabled{opacity:.45;cursor:default;filter:none}
+#ok{display:none;text-align:center;padding:70px 0 30px}
+#ok .big{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;
+  background:var(--accent);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 34px #22C55E55}
+#ok .big svg{width:30px;height:30px}
+#ok p{color:var(--muted-fg)}
+#ok #oksum{color:var(--fg);font-family:var(--mono);font-size:13.5px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;transform:none!important}}
+@media (max-width:560px){.wrap{padding:26px 14px 130px}section.panel{padding:18px 15px}
+  #stypes{grid-template-columns:1fr}.row{flex-direction:column;gap:0}.bar-in{padding:10px 14px}#err{font-size:12px}}
+</style>
+<div class="wrap">
+<header class="hero">
+  <h1><span class="brand">ShipSolo</span> 项目创建向导</h1>
+  <div class="kw">做站词<b id="kw"></b></div>
+  <div class="step-hint">填完提交后回到终端继续 · 全部可选字段留空即后补</div>
+</header>
+<div id="form">
+<section class="panel" id="sec-card">
+  <div class="sec-head"><span class="no">01</span><h2>项目信息</h2><span class="opt">可留空</span></div>
+  <label>站点类型</label><div class="cards" id="stypes"></div>
+  <div class="custom">自定义<input id="stype-other" placeholder="填写后以此为准"></div>
+  <label>目标市场 / 内容语言</label><div class="cards" id="mkts"></div>
+  <div class="custom">自定义<input id="market-other" placeholder="如：英语·英国"></div>
+  <label>一句话目标</label><input id="goal" placeholder="如：把孩子的照片变成可打印的涂色页">
+  <label>补充关键词（做站词已计入；0–4 个，逗号分隔）</label><input id="kws" placeholder="coloring pages, printable" style="font-family:var(--mono)">
+  <div class="row"><div><label>域名（可空）</label><input id="domain" placeholder="example.com" style="font-family:var(--mono)"></div>
+  <div><label>预算 / 期限（可空）</label><input id="budget" placeholder="如：$50 / 2 周"></div></div>
+  <label>已有资产与资料（可空）</label><textarea id="assets" rows="2" placeholder="已有域名、素材、账号等"></textarea>
+</section>
+<section class="panel" id="sec-preset">
+  <div class="sec-head"><span class="no">02</span><h2>变现方式</h2><span class="opt">可多选；全不选 = 纯免费站</span></div>
+  <div class="freenote" id="freenote"></div>
+  <div class="cards" id="comps"></div>
+  <div class="note" id="mnote"></div>
+  <div id="drafts"></div>
+</section>
+<section class="panel" id="sec-db">
+  <div class="sec-head"><span class="no">03</span><h2>数据库</h2></div>
+  <div class="cards" id="dbs">
+    <button type="button" class="card sel" data-v="sqlite"><b>SQLite</b><span>本地文件，默认</span></button>
+    <button type="button" class="card" data-v="postgres"><b>Postgres</b><span>需连接串</span></button>
+    <button type="button" class="card" data-v="mysql"><b>MySQL</b><span>需连接串</span></button>
+    <button type="button" class="card" data-v="turso"><b>Turso</b><span>需连接串</span></button>
+  </div>
+  <div id="db-url" style="display:none"><label>DATABASE_URL 连接串（必填）</label>
+  <input id="url" type="password" autocomplete="off" placeholder="postgres://…">
+  <div class="note" style="border:1px solid var(--border)">仅提交给本机脚本，不落任何页面缓存之外的位置</div></div>
+</section>
+<section class="panel" id="sec-admin">
+  <div class="sec-head"><span class="no">04</span><h2>管理员</h2><span class="opt">可选</span></div>
+  <label>管理员邮箱</label><input id="email" type="email" autocomplete="off" placeholder="留空跳过创建">
+  <label>管理员密码</label><input id="pass" type="password" autocomplete="off">
+  <div class="note">两项都填才创建；凭据只保存在本机 <span style="font-family:var(--mono)">.shipsolo/private/</span></div>
+</section>
+<section class="panel" id="sec-files">
+  <div class="sec-head"><span class="no">05</span><h2>附件资料</h2><span class="opt">调研 / PRD 等已有资料</span></div>
+  <div id="drop" class="drop" tabindex="0">点击选择或拖拽文件到此处
+    <small>单个 ≤10MB · 最多 10 份 · 存入项目 docs/ 供各阶段直接使用，提交后才写入</small></div>
+  <input id="file" type="file" multiple hidden>
+  <div id="filelist"></div>
+</section>
+</div>
+<div id="ok"><div class="big"><svg viewBox="0 0 20 20" fill="#0F172A"><path d="M7.6 13.2 4.4 10l-1.1 1.1 4.3 4.3 9.1-9.1-1.1-1.1z"/></svg></div>
+  <p id="oksum"></p><p>已提交，可回到终端查看创建进度</p></div>
+</div>
+<div class="bar"><div class="bar-in">
+  <div id="err"></div>
+  <button id="submit" type="button">提交并继续创建</button>
+</div></div>
+<script>
+const CFG = __CONFIG__;
+let provider = 'sqlite', undecided = false;
+const selected = new Set();
+const el = id => document.getElementById(id);
+function initNotes() {
+  el('freenote').textContent = '价格、积分、体验次数及有效期由你维护，功能按实际模板配置接入。';
+  [...el('comps').children].forEach(card => {
+    const component = CFG.components.find(item => item.id === card.dataset.id);
+    if (component && card.querySelector('small')) card.querySelector('small').textContent =
+      component.id === 'ads' ? '广告说明随实际配置适配' : '复用模板登录与支付';
+  });
+}
+function pickSingle(gridId, value) {
+  const grid = el(gridId);
+  [...grid.children].forEach(c => c.classList.toggle('sel', c.dataset.v === value));
+  grid.dataset.value = value;
+}
+CFG.siteTypes.forEach(v => {
+  const card = document.createElement('button');
+  card.type = 'button'; card.className = 'card'; card.dataset.v = v.name;
+  card.innerHTML = `<b>${v.name}</b><span>${v.desc}</span>`;
+  card.onclick = () => pickSingle('stypes', v.name);
+  el('stypes').appendChild(card);
+});
+CFG.markets.forEach(v => {
+  const card = document.createElement('button');
+  card.type = 'button'; card.className = 'card'; card.dataset.v = v;
+  card.innerHTML = `<b>${v}</b>`;
+  card.onclick = () => pickSingle('mkts', v);
+  el('mkts').appendChild(card);
+});
+[...CFG.components, {id: 'undecided', label: '未定', desc: '00 启动时再确认', effect: ''}].forEach(c => {
+  const card = document.createElement('button');
+  card.type = 'button'; card.className = 'card'; card.dataset.id = c.id;
+  card.innerHTML = `<b>${c.label}</b><span>${c.desc}</span>` + (c.effect ? `<small>${c.effect}</small>` : '');
+  card.onclick = () => {
+    if (c.id === 'undecided') {
+      undecided = !undecided;
+      if (undecided) selected.clear();
+    } else {
+      undecided = false;
+      selected.has(c.id) ? selected.delete(c.id) : selected.add(c.id);
+    }
+    [...el('comps').children].forEach(node => node.classList.toggle(
+      'sel', node.dataset.id === 'undecided' ? undecided : selected.has(node.dataset.id)));
+    syncDrafts();
+  };
+  el('comps').appendChild(card);
+});
+function syncDrafts() {
+  const box = el('drafts'); box.innerHTML = '';
+  if (undecided) { el('mnote').textContent = '已选：未定（00 启动时再确认）'; return; }
+  const paid = CFG.draftOrder.filter(id => selected.has(id));
+  el('mnote').textContent = selected.size
+    ? `已选：${[...selected].join(' + ')}${paid.length ? ' · 含付费组件 → 将包含注册登录与支付' : ''}`
+    : '未选择任何组件：站点纯免费。选任一付费组件（买断/加油包/订阅）将包含注册登录与支付，下方可填用户套餐设置（可留空后补）。';
+  paid.forEach(id => {
+    const wrap = document.createElement('div'); wrap.className = 'draft';
+    const label = document.createElement('label'); label.textContent = CFG.draftLabels[id];
+    const area = document.createElement('textarea');
+    area.dataset.component = id; area.rows = 3;
+    area.placeholder = '可留空，后期补；多组套餐可分多行';
+    wrap.append(label, area); box.appendChild(wrap);
+  });
+}
+syncDrafts();
+initNotes();
+[...el('dbs').children].forEach(card => card.onclick = () => {
+  provider = card.dataset.v;
+  [...el('dbs').children].forEach(c => c.classList.remove('sel')); card.classList.add('sel');
+  el('db-url').style.display = provider === 'sqlite' ? 'none' : 'block';
+});
+el('submit').onclick = async () => {
+  const payload = {};
+  payload.card = {
+    site_type: el('stype-other').value.trim() || el('stypes').dataset.value || '',
+    market: el('market-other').value.trim() || el('mkts').dataset.value || '',
+    goal: el('goal').value.trim(),
+    extra_keywords: el('kws').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+    domain: el('domain').value.trim(),
+    budget: el('budget').value.trim(),
+    assets: el('assets').value.trim(),
+  };
+  if (CFG.askPreset) {
+    payload.undecided = undecided;
+    payload.monetization = [...selected];
+    const drafts = {};
+    document.querySelectorAll('#drafts textarea').forEach(area => {
+      drafts[area.dataset.component] = area.value;
+    });
+    payload.plan_drafts = drafts;
+  }
+  if (CFG.askDatabase) {
+    payload.provider = provider;
+    if (provider !== 'sqlite') {
+      payload.database_url = el('url').value.trim();
+      if (!payload.database_url) { el('err').textContent = '非 SQLite 数据库需要填写连接串'; return; }
+    }
+  }
+  if (CFG.askAdmin) { payload.admin_email = el('email').value; payload.admin_password = el('pass').value; }
+  // 提交发送服务端登记名（暂存表以文件名为 key），而非本地 uid。
+  payload.attachments = [...attachments.values()].map(item => item.name);
+  el('submit').disabled = true; el('err').textContent = '';
+  try {
+    const response = await fetch('/submit', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json();
+    if (!result.ok) { el('err').textContent = result.error; el('submit').disabled = false; return; }
+    document.querySelector('.bar').style.display = 'none';
+    el('form').style.display = 'none'; el('ok').style.display = 'block';
+    el('oksum').textContent = result.summary;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (error) { el('err').textContent = '提交失败：' + error; el('submit').disabled = false; }
+};
+el('kw').textContent = CFG.keyword;
+if (!CFG.askPreset) el('sec-preset').hidden = true;
+const attachments = new Map();
+let uploadSeq = 0;
+el('drop').onclick = () => el('file').click();
+el('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el('file').click(); } };
+el('file').onchange = () => { uploadFiles(el('file').files); el('file').value = ''; };
+['dragover', 'dragleave', 'drop'].forEach(ev => el('drop').addEventListener(ev, e => {
+  e.preventDefault();
+  el('drop').classList.toggle('over', ev === 'dragover');
+  if (ev === 'drop') uploadFiles(e.dataTransfer.files);
+}));
+function renderFileRow(key, name, size, done) {
+  const list = el('filelist');
+  let row = document.getElementById('file-' + key);
+  if (!row) {
+    row = document.createElement('div'); row.className = 'file'; row.id = 'file-' + key;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name;
+    const sz = document.createElement('span'); sz.className = 'sz';
+    sz.textContent = size >= 1048576 ? (size / 1048576).toFixed(1) + ' MB'
+                                     : Math.max(0.1, size / 1024).toFixed(1) + ' KB';
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = '×';
+    del.setAttribute('aria-label', '移除 ' + name);
+    del.onclick = () => { attachments.delete(key); row.remove(); };
+    row.append(nm, sz, del);
+    list.appendChild(row);
+  }
+  return row;
+}
+async function uploadFiles(files) {
+  // 并行上传；每行独立 DOM（增量追加），互不覆盖，多选全部展示。
+  await Promise.all([...files].map(async file => {
+    const key = 'u' + (++uploadSeq);
+    renderFileRow(key, file.name, file.size, false);
+    try {
+      const response = await fetch('/upload?name=' + encodeURIComponent(file.name),
+        { method: 'POST', body: file });
+      const result = await response.json();
+      if (!result.ok) { el('err').textContent = file.name + '：' + result.error;
+        attachments.delete(key); document.getElementById('file-' + key)?.remove(); return; }
+      attachments.set(key, {name: result.name, size: result.size});
+      const row = document.getElementById('file-' + key);
+      if (row) row.querySelector('.nm').textContent = result.name;
+      el('err').textContent = '';
+    } catch (error) {
+      el('err').textContent = file.name + ' 上传失败：' + error;
+      attachments.delete(key); document.getElementById('file-' + key)?.remove();
+    }
+  }));
+}
+if (!CFG.askDatabase) el('sec-db').remove();
+if (!CFG.askAdmin) el('sec-admin').remove();
+</script>

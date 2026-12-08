@@ -1,0 +1,16 @@
+{
+  "id": "01-research",
+  "difficulty": "medium",
+  "accounts": [],
+  "env": [
+    "GK_API_KEY（可选，仅使用 discoverkeywords.co 采集脚本时需要）"
+  ],
+  "browserSessions": [],
+  "blockingRules": [
+    "方向或用户任务无法确定且影响当前判断时，列最小输入交总控确认"
+  ],
+  "canContinueWithout": [
+    "已有方向直接梳理或按授权查证，不强制再确认执行方式",
+    "缺工具、API 或精确指标时保留未知项，继续使用现有证据"
+  ]
+}
