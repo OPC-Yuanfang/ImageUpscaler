@@ -19,7 +19,8 @@ export interface ToolSection {
   heading: string;
   body: string[];
   table?: ToolSectionTable;
-  after?: string;
+  /** Paragraph(s) rendered directly below the table, if any. */
+  after?: string | string[];
 }
 
 export interface ToolFaqItem {
@@ -191,11 +192,17 @@ export function ToolPageView({
                 </p>
               ))}
               {section.table && <SectionTable table={section.table} />}
-              {section.after && (
-                <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                  <InlineText text={section.after} />
-                </p>
-              )}
+              {section.after &&
+                (Array.isArray(section.after) ? section.after : [section.after]).map(
+                  (paragraph) => (
+                    <p
+                      key={paragraph.slice(0, 32)}
+                      className="text-muted-foreground mt-3 text-sm leading-relaxed"
+                    >
+                      <InlineText text={paragraph} />
+                    </p>
+                  )
+                )}
             </section>
           ))}
 

@@ -234,15 +234,15 @@
   },
   "footer": {
     "tagline": "Free AI image upscaling with Real-ESRGAN — processed locally in your browser, never uploaded.",
-    "tool": "Tool",
-    "tools": "Tools",
+    "by_size": "Upscale by size",
+    "by_type": "By image type",
+    "learn": "Learn",
     "free_access": "Free & Open Access",
     "legal": "Legal",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "cookie_policy": "Cookie Policy",
-    "cookie_settings": "Cookie Settings",
-    "access": "Access"
+    "cookie_settings": "Cookie Settings"
   },
   "pricing": {
     "title": "Free & Open Access",

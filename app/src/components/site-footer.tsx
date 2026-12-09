@@ -37,7 +37,7 @@ export function SiteFooter({
     <footer className="bg-neutral-950 text-neutral-100">
       <div className="mx-auto max-w-7xl px-6 pt-14 pb-6 sm:px-10 sm:pt-16 lg:px-16">
         {tagline && (
-          <p className="mb-12 max-w-2xl text-2xl leading-snug font-medium tracking-tight text-neutral-100 sm:text-3xl">
+          <p className="mb-12 max-w-2xl text-pretty text-2xl leading-snug font-medium tracking-tight text-neutral-100 sm:text-3xl">
             {tagline}
           </p>
         )}

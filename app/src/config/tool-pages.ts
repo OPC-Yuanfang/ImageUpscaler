@@ -23,6 +23,11 @@ export interface ToolPageDef {
   preset: ToolPreset;
   /** Footer + "related tools" compact label. */
   shortName: string;
+  /**
+   * Navigation grouping: 'size' = goal/resolution intent (grouped with the
+   * homepage upscaler), 'type' = image-type intent.
+   */
+  group: 'size' | 'type';
   /** Core title WITHOUT the ` · ImageUpscaler` suffix (root layout adds it). */
   seoTitle: string;
   seoDescription: string;
@@ -40,6 +45,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'hd-photo-converter',
     preset: { engine: 'ai', scale: 'hd', format: 'png', quality: 0.92, mode: 'single', sampleId: 'general' },
     shortName: 'HD Photo Converter',
+    group: 'size',
     seoTitle: 'HD Photo Converter — Free & Online',
     seoDescription:
       'Convert photos to HD (1920px long edge) in your browser with Real-ESRGAN. Free, no sign-up, no upload — before-and-after preview and PNG export.',
@@ -52,6 +58,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'upscale-image-to-4k',
     preset: { engine: 'ai', scale: '4k', format: 'png', quality: 0.92, mode: 'single', sampleId: 'scenery' },
     shortName: '4K Image Upscaler',
+    group: 'size',
     seoTitle: 'Upscale Image to 4K Online — Free AI',
     seoDescription:
       'Upscale any image to 4K UHD (3840px long edge) online for free. Real-ESRGAN AI runs locally in your browser — no upload, no watermark, PNG export.',
@@ -63,7 +70,8 @@ export const TOOL_PAGES: ToolPageDef[] = [
   {
     slug: 'increase-image-resolution',
     preset: { engine: 'ai', scale: '2x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'portrait' },
-    shortName: 'Resolution Enhancer',
+    shortName: 'Increase Image Resolution',
+    group: 'size',
     seoTitle: 'Increase Image Resolution Online',
     seoDescription:
       'Increase image resolution online with Real-ESRGAN AI. 2×, 4×, HD or 4K, free and watermark-free — images never leave your browser.',
@@ -75,7 +83,8 @@ export const TOOL_PAGES: ToolPageDef[] = [
   {
     slug: 'batch-image-upscaler',
     preset: { engine: 'ai', scale: '4x', format: 'png', quality: 0.92, mode: 'batch', sampleId: 'product' },
-    shortName: 'Batch Upscaler',
+    shortName: 'Batch Image Upscaler',
+    group: 'size',
     seoTitle: 'Batch Image Upscaler — 10 at Once, Free',
     seoDescription:
       'Upscale up to 10 images at once for free. One shared setting, ZIP download, 100% local processing — no account, no watermark, no batch paywall.',
@@ -88,6 +97,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'real-esrgan-online',
     preset: { engine: 'ai', scale: '4x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'general' },
     shortName: 'Real-ESRGAN Online',
+    group: 'size',
     seoTitle: 'Real-ESRGAN Online — Free, In-Browser',
     seoDescription:
       'Run the official Real-ESRGAN realesr-general-x4v3 model online, free, in your browser. No install, no upload — model, version and license documented.',
@@ -100,6 +110,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'jpeg-artifact-remover',
     preset: { engine: 'ai', scale: '2x', format: 'jpeg', quality: 0.92, mode: 'single', sampleId: 'jpeg' },
     shortName: 'JPEG Artifact Remover',
+    group: 'type',
     seoTitle: 'JPEG Artifact Remover — Clean Up JPGs',
     seoDescription:
       'Remove JPEG artifacts online — Real-ESRGAN rebuilds blocky, compressed JPGs while it upscales. Free, in-browser, and nothing is uploaded.',
@@ -112,6 +123,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'upscale-png',
     preset: { engine: 'ai', scale: '4x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'product' },
     shortName: 'PNG Upscaler',
+    group: 'type',
     seoTitle: 'PNG Upscaler — Transparency Preserved',
     seoDescription:
       'Upscale PNG images online with transparency preserved. Free Real-ESRGAN AI in your browser — no upload, no watermark, lossless PNG export.',
@@ -124,6 +136,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'ai-art-upscaler',
     preset: { engine: 'ai', scale: '4k', format: 'png', quality: 0.92, mode: 'single', sampleId: 'artwork' },
     shortName: 'AI Art Upscaler',
+    group: 'type',
     seoTitle: 'AI Art Upscaler — Midjourney, DALL·E, SD',
     seoDescription:
       'Upscale AI-generated art to 4K with Real-ESRGAN in your browser. Keeps lines and color clean — free, no sign-up, images never uploaded.',
@@ -136,6 +149,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'anime-image-upscaler',
     preset: { engine: 'ai', scale: '4x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'artwork' },
     shortName: 'Anime Upscaler',
+    group: 'type',
     seoTitle: 'Anime Image Upscaler — Free & Online',
     seoDescription:
       'Upscale anime images and illustrations online with Real-ESRGAN. Clean lines, smooth color, free and unlimited — runs locally in your browser.',
@@ -148,6 +162,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     slug: 'upscale-product-photos',
     preset: { engine: 'ai', scale: '4x', format: 'jpeg', quality: 0.92, mode: 'single', sampleId: 'product' },
     shortName: 'Product Photo Upscaler',
+    group: 'type',
     seoTitle: 'Upscale Product Photos — Free AI',
     seoDescription:
       'Upscale product photos to marketplace size requirements with Real-ESRGAN. Free, local, batch-friendly — with an official platform size cheat sheet.',

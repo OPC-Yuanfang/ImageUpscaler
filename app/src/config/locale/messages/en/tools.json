@@ -11,11 +11,31 @@
           "HD stands for high definition, and it describes a specific pixel count rather than a quality setting. The two sizes you see most often are 720p (1280 × 720) and 1080p (1920 × 1080), both in landscape orientation. Portrait photos use the same long edge: a 1080p portrait image is 1080 pixels wide and 1920 pixels tall."
         ],
         "table": {
-          "headers": ["Label", "Landscape", "Portrait", "Long edge"],
+          "headers": [
+            "Label",
+            "Landscape",
+            "Portrait",
+            "Long edge"
+          ],
           "rows": [
-            ["720p HD", "1280 × 720", "720 × 1280", "1280 px"],
-            ["Full HD (1080p)", "1920 × 1080", "1080 × 1920", "1920 px"],
-            ["4K UHD", "3840 × 2160", "2160 × 3840", "3840 px"]
+            [
+              "720p HD",
+              "1280 × 720",
+              "720 × 1280",
+              "1280 px"
+            ],
+            [
+              "Full HD (1080p)",
+              "1920 × 1080",
+              "1080 × 1920",
+              "1920 px"
+            ],
+            [
+              "4K UHD",
+              "3840 × 2160",
+              "2160 × 3840",
+              "3840 px"
+            ]
           ]
         },
         "after": "The HD mode in the workbench above targets a 1920-pixel long edge and keeps your aspect ratio, so a 4:3 photo comes out at 1920 × 1440 rather than a cropped 16:9 frame."
@@ -97,15 +117,35 @@
         "heading": "Common inputs, and how far 4K mode pushes them",
         "body": [],
         "table": {
-          "headers": ["Input size", "4K output", "Effective factor"],
+          "headers": [
+            "Input size",
+            "4K output",
+            "Effective factor"
+          ],
           "rows": [
-            ["640 × 360", "3840 × 2160", "6.0×"],
-            ["1280 × 720", "3840 × 2160", "3.0×"],
-            ["1920 × 1080", "3840 × 2160", "2.0×"],
-            ["2560 × 1440", "3840 × 2160", "1.5×"]
+            [
+              "640 × 360",
+              "3840 × 2160",
+              "6.0×"
+            ],
+            [
+              "1280 × 720",
+              "3840 × 2160",
+              "3.0×"
+            ],
+            [
+              "1920 × 1080",
+              "3840 × 2160",
+              "2.0×"
+            ],
+            [
+              "2560 × 1440",
+              "3840 × 2160",
+              "1.5×"
+            ]
           ]
         },
-        "after": "Small inputs travel furthest, and the AI reconstructs the most detail in that first jump. A 640-pixel-wide clip pushed to 6× looks dramatically better than a plain resize, but it is still a reconstruction — the closer the input already is to 3840 pixels, the less guesswork is involved."
+        "after": "Small inputs travel furthest, and the AI reconstructs the most detail in that first jump. A 640-pixel-wide image pushed to 6× looks dramatically better than a plain resize, but it is still a reconstruction — the closer the input already is to 3840 pixels, the less guesswork is involved."
       },
       {
         "heading": "Choosing an export format for 4K files",
@@ -178,12 +218,32 @@
         "heading": "Pick the mode that matches your target",
         "body": [],
         "table": {
-          "headers": ["Your goal", "Best mode", "What it does"],
+          "headers": [
+            "Your goal",
+            "Best mode",
+            "What it does"
+          ],
           "rows": [
-            ["A modest, natural-looking boost", "2×", "Doubles both sides of the image"],
-            ["Maximum pixels from a small source", "4×", "Quadruples both sides"],
-            ["Web-sized image headed for 1080p screens", "HD", "Long edge lands at 1920 px"],
-            ["Filling a 4K display or TV", "4K UHD", "Long edge lands at 3840 px"]
+            [
+              "A modest, natural-looking boost",
+              "2×",
+              "Doubles both sides of the image"
+            ],
+            [
+              "Maximum pixels from a small source",
+              "4×",
+              "Quadruples both sides"
+            ],
+            [
+              "Web-sized image headed for 1080p screens",
+              "HD",
+              "Long edge lands at 1920 px"
+            ],
+            [
+              "Filling a 4K display or TV",
+              "4K UHD",
+              "Long edge lands at 3840 px"
+            ]
           ]
         },
         "after": "Multipliers and fixed targets solve different problems. If someone asked you for a specific pixel size, use the target modes; if you just want the image as big and clean as possible, use 2× or 4×."
@@ -273,13 +333,31 @@
         "heading": "What the limits are",
         "body": [],
         "table": {
-          "headers": ["Limit", "Value"],
+          "headers": [
+            "Limit",
+            "Value"
+          ],
           "rows": [
-            ["Images per batch", "10"],
-            ["File size per image", "20 MB"],
-            ["Input formats", "JPG, PNG, WebP, BMP, GIF"],
-            ["Output formats", "PNG, JPG, WebP"],
-            ["Output ceiling", "8192 px edge / 33.5 MP"]
+            [
+              "Images per batch",
+              "10"
+            ],
+            [
+              "File size per image",
+              "20 MB"
+            ],
+            [
+              "Input formats",
+              "JPG, PNG, WebP, BMP, GIF"
+            ],
+            [
+              "Output formats",
+              "PNG, JPG, WebP"
+            ],
+            [
+              "Output ceiling",
+              "8192 px edge / 33.5 MP"
+            ]
           ]
         },
         "after": "More than ten images? Run the queue again — batches are unlimited because there is no server cost to meter. Splitting a large folder into runs of ten takes minutes."
@@ -429,12 +507,27 @@
         "heading": "Start from the best copy you have",
         "body": [],
         "table": {
-          "headers": ["Situation", "Recommendation"],
+          "headers": [
+            "Situation",
+            "Recommendation"
+          ],
           "rows": [
-            ["Original or highest-quality copy exists", "Use that one, not a re-compressed version"],
-            ["Only a heavily compressed copy survives", "It can still be cleaned — expect softer detail"],
-            ["Image is a screenshot of a compressed photo", "Works; crop away black borders first"],
-            ["You need to re-share the result", "Export PNG to avoid a fresh round of JPEG damage"]
+            [
+              "Original or highest-quality copy exists",
+              "Use that one, not a re-compressed version"
+            ],
+            [
+              "Only a heavily compressed copy survives",
+              "It can still be cleaned — expect softer detail"
+            ],
+            [
+              "Image is a screenshot of a compressed photo",
+              "Works; crop away black borders first"
+            ],
+            [
+              "You need to re-share the result",
+              "Export PNG to avoid a fresh round of JPEG damage"
+            ]
           ]
         },
         "after": "Every additional lossy save compounds the damage, so the least-compressed copy available is always the right starting point."
@@ -498,11 +591,31 @@
         "heading": "Choosing the export format",
         "body": [],
         "table": {
-          "headers": ["Format", "Transparency", "Compression", "Best for"],
+          "headers": [
+            "Format",
+            "Transparency",
+            "Compression",
+            "Best for"
+          ],
           "rows": [
-            ["PNG", "Preserved", "Lossless, larger files", "Logos, icons, further editing"],
-            ["JPG", "Flattened onto white", "Lossy, small files", "Opaque photos only"],
-            ["WebP", "Preserved", "Lossy or lossless, compact", "Web graphics with transparency"]
+            [
+              "PNG",
+              "Preserved",
+              "Lossless, larger files",
+              "Logos, icons, further editing"
+            ],
+            [
+              "JPG",
+              "Flattened onto white",
+              "Lossy, small files",
+              "Opaque photos only"
+            ],
+            [
+              "WebP",
+              "Preserved",
+              "Lossy or lossless, compact",
+              "Web graphics with transparency"
+            ]
           ]
         },
         "after": "The JPG row is a hard format fact, not a setting: JPEG has no alpha channel, so any transparent PNG exported as JPG lands on a white background."
@@ -579,11 +692,27 @@
         "heading": "From generator output to 4K",
         "body": [],
         "table": {
-          "headers": ["Generator output (approx.)", "4K target", "Effective factor"],
+          "headers": [
+            "Generator output (approx.)",
+            "4K target",
+            "Effective factor"
+          ],
           "rows": [
-            ["1024 px long edge", "3840 px", "3.75×"],
-            ["1280 px long edge", "3840 px", "3×"],
-            ["1536 px long edge", "3840 px", "2.5×"]
+            [
+              "1024 px long edge",
+              "3840 px",
+              "3.75×"
+            ],
+            [
+              "1280 px long edge",
+              "3840 px",
+              "3×"
+            ],
+            [
+              "1536 px long edge",
+              "3840 px",
+              "2.5×"
+            ]
           ]
         },
         "after": "The 4K UHD preset on this page measures the long edge and lands it at 3840 pixels regardless of the input, so the exact factor adapts to whatever your generator produced."
@@ -659,11 +788,27 @@
         "heading": "Wallpaper sizes at a glance",
         "body": [],
         "table": {
-          "headers": ["Target", "Pixels", "Suggested mode"],
+          "headers": [
+            "Target",
+            "Pixels",
+            "Suggested mode"
+          ],
           "rows": [
-            ["Phone wallpaper", "1080 × 1920", "HD (long edge 1920 px)"],
-            ["Quad-HD desktop", "2560 × 1440", "4× from a ~640 px source"],
-            ["4K desktop / TV", "3840 × 2160", "4K UHD"]
+            [
+              "Phone wallpaper",
+              "1080 × 1920",
+              "HD (long edge 1920 px)"
+            ],
+            [
+              "Quad-HD desktop",
+              "2560 × 1440",
+              "4× from a ~640 px source"
+            ],
+            [
+              "4K desktop / TV",
+              "3840 × 2160",
+              "4K UHD"
+            ]
           ]
         },
         "after": "Portrait artwork lands portrait — a 1080 × 1920 phone wallpaper comes from the HD mode when the image's long edge is vertical."
@@ -738,18 +883,36 @@
       {
         "heading": "Official platform requirements",
         "body": [
-          "These are the platforms' own published numbers, each linked to its documentation in the source row below the table. Rules change, so treat the table as a starting point and check the source before a big listing migration."
+          "These are the platforms' own published numbers, each traceable to the linked source page below the table. Hard requirements are marked required and recommendations are marked recommended — they are not the same thing. Rules change, so treat the table as a starting point and check the source before a big listing migration."
         ],
         "table": {
-          "headers": ["Platform", "Official guidance"],
+          "headers": [
+            "Platform",
+            "Official guidance"
+          ],
           "rows": [
-            ["Amazon", "Zoom needs at least 1000 px on the longest side (500 px minimum accepted); JPEG preferred, main image on pure white"],
-            ["Shopify", "Square 2048 × 2048 px displays best; zoom needs more than 800 × 800"],
-            ["eBay", "At least 500 px on the longest side required; larger photos (around 1600 px) power the enlarge view"],
-            ["Etsy", "Listing photos recommended at 2000 × 2000 px or more; first photo at least 635 px"]
+            [
+              "Amazon",
+              "At least 500 px on the longest side to upload (required); 1000 px or more enables zoom; main image on a pure white background (required)"
+            ],
+            [
+              "Shopify",
+              "Square 2048 × 2048 px usually displays best (recommended); zoom needs images larger than 800 × 800 px"
+            ],
+            [
+              "eBay",
+              "Minimum 500 × 500 px (required); about 1600 × 1600 px recommended"
+            ],
+            [
+              "Etsy",
+              "First photo should be at least 635 × 635 px, or it may rank lower in search (recommended); 2000 × 2000 px or more recommended"
+            ]
           ]
         },
-        "after": "Sources: [Amazon Product image guide](https://sellercentral.amazon.com/help/hub/reference/external/G1881) · [Shopify Product media types](https://help.shopify.com/en/manual/products/product-media/product-media-types) · [eBay Picture policy](https://www.ebay.com/help/policies/listing-policies/picture-policy?id=4370) · [Etsy Image requirements](https://help.etsy.com/hc/en-us/articles/115015663347-Requirements-and-Best-Practices-for-Images-in-Your-Etsy-Shop)"
+        "after": [
+          "One caution from Amazon's guide: images under 500 px on the longest side cannot be uploaded, and Amazon asks sellers not to artificially enlarge small images. Use upscaling to sharpen photos you already sell, not to get around a platform's minimum.",
+          "Sources: [Amazon — image upload errors & zoom](https://sellercentral.amazon.com/help/hub/reference/external/G17811) · [Amazon — product image guide](https://sellercentral.amazon.com/help/hub/reference/external/G1881) · [Shopify — product media types](https://help.shopify.com/en/manual/products/product-media/product-media-types) · [Shopify — website image sizes](https://www.shopify.com/blog/image-sizes) · [eBay — adding pictures to your listings](https://www.ebay.com/help/selling/listings/adding-pictures-listings?id=4148) · [Etsy — image requirements & best practices](https://help.etsy.com/hc/en-us/articles/115015663347-Requirements-and-Best-Practices-for-Images-in-Your-Etsy-Shop)"
+        ]
       },
       {
         "heading": "Recommended settings for product shots",

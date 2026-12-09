@@ -36,12 +36,15 @@ function pageTexts(slug: string): PageTexts {
   const sections = page.sections as Array<{
     heading: string;
     body: string[];
-    after?: string;
+    after?: string | string[];
   }>;
   return {
     slug,
     intro: page.intro as string,
-    bodies: sections.flatMap((s) => [...s.body, ...(s.after ? [s.after] : [])]),
+    bodies: sections.flatMap((s) => [
+      ...s.body,
+      ...(Array.isArray(s.after) ? s.after : s.after ? [s.after] : []),
+    ]),
     steps: page.steps as string[],
     faqAnswers: (page.faq as Array<{ q: string; a: string }>).map((f) => f.a),
     relatedNote: page.relatedNote as string,
@@ -124,6 +127,10 @@ describe('TOOL_PAGES registry', () => {
       );
 
       assert.ok(page.shortName.length > 0 && page.shortName.length <= 30);
+      assert.ok(
+        ['size', 'type'].includes(page.group),
+        `group must be size|type: ${page.slug}`
+      );
       const fullTitle = `${page.seoTitle} · ImageUpscaler`;
       assert.ok(
         fullTitle.length <= 60,
@@ -143,10 +150,37 @@ describe('TOOL_PAGES registry', () => {
         assert.notEqual(related, page.slug, 'no self-reference');
       }
 
-      assert.equal(page.lastModified, '2026-12-09');
-      assert.ok(page.priority > 0 && page.priority <= 1);
-      assert.ok(['weekly', 'monthly', 'yearly'].includes(page.changefreq));
+    assert.equal(page.lastModified, '2026-12-09');
+    assert.ok(page.priority > 0 && page.priority <= 1);
+    assert.ok(['weekly', 'monthly', 'yearly'].includes(page.changefreq));
     }
+  });
+
+  it('groups pages into size (5) and type (5) with review-agreed shortNames', () => {
+    const sizeSlugs = TOOL_PAGES.filter((p) => p.group === 'size').map((p) => p.slug);
+    const typeSlugs = TOOL_PAGES.filter((p) => p.group === 'type').map((p) => p.slug);
+    assert.deepEqual(sizeSlugs, [
+      'hd-photo-converter',
+      'upscale-image-to-4k',
+      'increase-image-resolution',
+      'batch-image-upscaler',
+      'real-esrgan-online',
+    ]);
+    assert.deepEqual(typeSlugs, [
+      'jpeg-artifact-remover',
+      'upscale-png',
+      'ai-art-upscaler',
+      'anime-image-upscaler',
+      'upscale-product-photos',
+    ]);
+    assert.equal(
+      getToolPage('increase-image-resolution')?.shortName,
+      'Increase Image Resolution'
+    );
+    assert.equal(
+      getToolPage('batch-image-upscaler')?.shortName,
+      'Batch Image Upscaler'
+    );
   });
 
   it('keeps extra samples separate from SHOWCASE_SAMPLES', () => {
