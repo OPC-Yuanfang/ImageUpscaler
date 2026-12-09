@@ -2,15 +2,25 @@ import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { SHOWCASE_SAMPLES } from '@/lib/upscaler';
+import { Link } from '@/core/i18n/navigation';
 import {
   BeforeAfterSlider,
   type CompareViewMode,
 } from '@/components/upscaler/before-after-slider';
 
+// "Try it yourself" deep-links to the inner page preset for each scenario.
+const USE_CASE_HREFS: Record<string, string> = {
+  photos: '/upscale-image-to-4k',
+  ecommerce: '/upscale-product-photos',
+  portraits: '/increase-image-resolution',
+  artwork: '/anime-image-upscaler',
+};
+
 interface UseCaseItem {
   sampleId: string;
   title: string;
   description: string;
+  href: string;
 }
 
 export async function UseCases() {
@@ -21,6 +31,7 @@ export async function UseCases() {
       sampleId: t('use_cases.items.' + key + '.sample'),
       title: t('use_cases.items.' + key + '.title'),
       description: t('use_cases.items.' + key + '.description'),
+      href: USE_CASE_HREFS[key],
     })
   );
 
@@ -70,13 +81,13 @@ export async function UseCases() {
                   <p className="text-muted-foreground mt-3 leading-relaxed">
                     {item.description}
                   </p>
-                  <a
-                    href="/#workbench"
+                  <Link
+                    href={item.href}
                     className="text-primary mt-4 inline-flex items-center gap-1.5 text-sm font-semibold hover:opacity-80"
                   >
                     Try it yourself
                     <ArrowRight className="size-4" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             );

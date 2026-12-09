@@ -74,3 +74,33 @@ export const SHOWCASE_SAMPLES: ShowcaseSample[] = [
     license: 'Original UI',
   },
 ];
+
+/**
+ * Inner-page-only samples — deliberately separate from SHOWCASE_SAMPLES so the
+ * homepage carousel (and its test assertions) stays untouched. Currently the
+ * `jpeg` artifact demo: the same CC0 photo as `general`, saved at JPEG quality
+ * 22 so 8x8 blocking is clearly visible, then reconstructed 4x by the real
+ * model.onnx (see scripts/generate-extra-samples.ts).
+ */
+export const EXTRA_SAMPLES: ShowcaseSample[] = [
+  {
+    id: 'jpeg',
+    engine: 'ai',
+    scale: '4x',
+    beforeSrc: '/samples/jpeg-before.jpg',
+    afterSrc: '/samples/jpeg-after.webp',
+    beforeWidth: 320,
+    beforeHeight: 240,
+    afterWidth: 1280,
+    afterHeight: 960,
+    license: 'CC0',
+  },
+];
+
+/** Merged lookup across showcase and extra samples (workbench + pages). */
+export function getSampleById(id: string): ShowcaseSample | undefined {
+  return (
+    SHOWCASE_SAMPLES.find((s) => s.id === id) ??
+    EXTRA_SAMPLES.find((s) => s.id === id)
+  );
+}

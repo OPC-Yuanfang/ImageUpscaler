@@ -97,7 +97,7 @@ export interface BatchZipItem {
 export type SampleLicense = 'CC0' | 'Public Domain' | 'Original UI';
 
 export interface ShowcaseSample {
-  id: 'general' | 'portrait' | 'product' | 'scenery' | 'artwork' | 'text';
+  id: 'general' | 'portrait' | 'product' | 'scenery' | 'artwork' | 'text' | 'jpeg';
   engine: UpscaleEngine;
   scale: ScaleMode;
   beforeSrc: string;

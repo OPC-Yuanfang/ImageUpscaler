@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { TOOL_PAGES } from '@/config/tool-pages';
 import {
   SiteFooter,
   type FooterColumn,
@@ -18,6 +19,13 @@ export async function Footer() {
         { label: t('nav.how_it_works'), href: '/#how-it-works' },
         { label: t('nav.faq'), href: '/#faq' },
       ],
+    },
+    {
+      title: t('footer.tools'),
+      links: TOOL_PAGES.map((page) => ({
+        label: page.shortName,
+        href: `/${page.slug}`,
+      })),
     },
     {
       title: t('footer.access'),

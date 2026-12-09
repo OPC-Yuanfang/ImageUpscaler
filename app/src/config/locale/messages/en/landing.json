@@ -101,6 +101,7 @@
   "popular": {
     "title": "Popular ways to use it",
     "description": "One tool, many jobs — all free, all on your own device.",
+    "hint": "Each card opens a dedicated tool page preset for the job.",
     "items": {
       "print": {
         "title": "Print & Posters",
@@ -234,6 +235,7 @@
   "footer": {
     "tagline": "Free AI image upscaling with Real-ESRGAN — processed locally in your browser, never uploaded.",
     "tool": "Tool",
+    "tools": "Tools",
     "free_access": "Free & Open Access",
     "legal": "Legal",
     "privacy": "Privacy Policy",

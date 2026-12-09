@@ -25,7 +25,9 @@ import {
   buildOutputFilename,
   createBatchZip,
   formatFileSize,
+  getSampleById,
   MAX_BATCH_FILES,
+  EXTRA_SAMPLES,
   SHOWCASE_SAMPLES,
   upscaleImageFile,
   UpscaleCancelledError,
@@ -101,19 +103,45 @@ async function measureImage(file: File): Promise<{ w: number; h: number }> {
   }
 }
 
-export function UpscalerWorkbench() {
+/**
+ * Optional starting values for the workbench controls. Inner tool pages pass a
+ * preset so the workbench opens pre-configured; the homepage passes nothing
+ * and keeps the exact default behavior.
+ */
+export interface WorkbenchPreset {
+  engine?: UpscaleEngine;
+  scale?: ScaleMode;
+  format?: OutputFormat;
+  quality?: number;
+  mode?: 'single' | 'batch';
+  sampleId?: string;
+}
+
+export function UpscalerWorkbench({
+  initialPreset,
+}: {
+  initialPreset?: WorkbenchPreset;
+}) {
   const t = useTranslations('landing');
 
   // ---- shared settings ----
-  const [engine, setEngine] = useState<UpscaleEngine>('ai');
-  const [scale, setScale] = useState<ScaleMode>('2x');
-  const [format, setFormat] = useState<OutputFormat>('png');
-  const [quality, setQuality] = useState(0.92);
-  const [mode, setMode] = useState<'single' | 'batch'>('single');
+  const [engine, setEngine] = useState<UpscaleEngine>(
+    initialPreset?.engine ?? 'ai'
+  );
+  const [scale, setScale] = useState<ScaleMode>(initialPreset?.scale ?? '2x');
+  const [format, setFormat] = useState<OutputFormat>(
+    initialPreset?.format ?? 'png'
+  );
+  const [quality, setQuality] = useState(initialPreset?.quality ?? 0.92);
+  const [mode, setMode] = useState<'single' | 'batch'>(
+    initialPreset?.mode ?? 'single'
+  );
   const [viewMode, setViewMode] = useState<CompareViewMode>('split');
 
   // ---- single mode ----
-  const [sampleId, setSampleId] = useState(SHOWCASE_SAMPLES[0].id);
+  const [sampleId, setSampleId] = useState(
+    initialPreset?.sampleId ?? SHOWCASE_SAMPLES[0].id
+  );
   const [source, setSource] = useState<{
     file: File;
     previewUrl: string;
@@ -223,7 +251,7 @@ export function UpscalerWorkbench() {
 
   const trySample = useCallback(
     async (id: string) => {
-      const sample = SHOWCASE_SAMPLES.find((s) => s.id === id);
+      const sample = getSampleById(id);
       if (!sample) return;
       try {
         const response = await fetch(sample.beforeSrc);
@@ -420,7 +448,17 @@ export function UpscalerWorkbench() {
   }, [items]);
 
   const activeSample = useMemo(
-    () => SHOWCASE_SAMPLES.find((s) => s.id === sampleId) ?? SHOWCASE_SAMPLES[0],
+    () => getSampleById(sampleId) ?? SHOWCASE_SAMPLES[0],
+    [sampleId]
+  );
+
+  // Chip row: the homepage shows the 6 showcase samples unchanged; a tool page
+  // whose preset sample is an extra one gets that chip in front for context.
+  const chipSamples = useMemo(
+    () =>
+      EXTRA_SAMPLES.some((s) => s.id === sampleId)
+        ? [getSampleById(sampleId)!, ...SHOWCASE_SAMPLES]
+        : SHOWCASE_SAMPLES,
     [sampleId]
   );
 
@@ -582,7 +620,7 @@ export function UpscalerWorkbench() {
         {t('workbench.samples_title')}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {SHOWCASE_SAMPLES.map((sample) => (
+        {chipSamples.map((sample) => (
           <button
             key={sample.id}
             type="button"

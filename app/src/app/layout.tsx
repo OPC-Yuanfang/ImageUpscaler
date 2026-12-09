@@ -40,10 +40,10 @@ export const metadata: Metadata = {
     url: baseUrl,
     images: [
       {
-        url: '/samples/general-after.webp',
-        width: 1280,
-        height: 960,
-        alt: 'Before and after comparison of a photo upscaled 4× with Real-ESRGAN',
+        url: '/og/index.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'ImageUpscaler — free Real-ESRGAN image upscaling in your browser',
       },
     ],
   },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title,
     description,
-    images: ['/samples/general-after.webp'],
+    images: ['/og/index.jpg'],
   },
 };
 
