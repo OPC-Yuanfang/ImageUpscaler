@@ -10,6 +10,7 @@
 | [产品定义与核心设计取舍（PRD）](shipsolo/02-product/prd.md) | 引擎选型取舍、功能范围、交互流程、边界约束、`free-open+ads` 口径及验收标准 | 已完成 |
 | [视觉、交互与首页内容规格](shipsolo/06-design/design-spec.md) | 借鉴与舍弃清单、视觉系统（Precision Optical Studio）、组件与区块布局、素材与响应式规范 | 已完成 |
 | [关键审查与验收报告](shipsolo/09-qa/review-report.md) | 代码审查、构建与单测、真实浏览器功能与视觉走查、问题返修闭环与上线前待办 | 已完成（PASS） |
+| [一个月 SEO 计划](shipsolo/10-seo/seo-plan.md) | 对标站拆解、策略取舍、第 1 周 10 个内页页单与内容要点、第 2–4 周排期、指标与依赖 | 计划已定，未开始执行 |
 
 ## 仓库内置参考文档
 

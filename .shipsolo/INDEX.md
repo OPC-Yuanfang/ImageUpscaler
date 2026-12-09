@@ -12,7 +12,7 @@
 - 一句话目标与用户问题：参考 imgupscaler.ai 打造免费、免登录、无水印的浏览器端在线图片高清放大工具站，解决低清/模糊/像素化图片放大与批量清晰化需求
 - 目标市场 / 内容语言：英语·全球（只做英文，单语 en，隐藏语言切换器）
 - 站点类型 / 种子关键词：工具站；ImageUpscaler
-- 域名：可空；发布前补齐
+- 域名：imageupscaler.dev（2026-12-09 实测 https://imageupscaler.dev 首页返回 200，sitemap 5 个 URL）
 - 模板 / 技术约束：shipany-vinext（源码 app/，复用说明 app/TEMPLATE-REUSE.md），0708 由 GLM-5.3-Flash 实现、总控 GLM-5.4 审查
 - 变现与套餐：预设 free-open+ads；首版单图与批量（≤10 张+ZIP）全免费开放，无付费墙，复用模板 AdSense + Cookie 同意门控；价格与额度配置如未来扩展由用户维护
 - 关键约束与已有资料：参考站 https://imgupscaler.ai/；本地无外部云端 AI Key/支付/存储配置；经用户确认（2026-12-08）放弃手写像素算法，全面采用纯开源浏览器端双引擎（onnxruntime-web + Real-ESRGAN v3 ONNX 真 AI 超分 + pica 极速重采样）
@@ -31,8 +31,8 @@
 - 0708 开发：完成（2026-12-08）；执行者：GLM-5.3-Flash（会话 `sess_93486c66-483a-416c-9b81-4532cb1a8ab9`）；候选源码目录：`app/src`, `app/public`（指纹 `4728701b439d76c0d65bdfc3709c49928ad0f772bfe0d28ac36d868bc87d871d`）；备注：已删手写算法，落地 Real-ESRGAN ONNX + Pica 开源双引擎、纯英文全站 UI、6 组 CC0 示例、合规页、SEO 及 `not-found.tsx` 修复
 - 09 验收：docs/shipsolo/09-qa/review-report.md（2026-12-08）；结果：PASS（本地代码、16/16 单测、`pnpm build`、桌面 1280×800 明/暗模式、移动 390×844、实跑 WebGPU AI 0.62s 与 Pica 0.17s 全部通过，3 轮发现的 P1/P2 问题均已闭环）；确认：待用户审阅；备注：未测范围含无 WebGPU 移动设备 WASM 实跑、原生系统文件框多图拖拽及生产环境配置
 - 发布前审核：未执行；核对候选版本指纹、目标环境、回滚方案与用户动作授权
-- 生产发布：未执行；记录实际 URL、时间、源码版本与冒烟结果
-- 10 上线 SEO（可选）：未执行
+- 生产发布：本账本未登记；2026-12-09 实测 https://imageupscaler.dev 可访问（发布在其他会话执行，实际时间、部署版本、冒烟结果与授权来源待补）
+- 10 上线 SEO（可选）：计划制定 docs/shipsolo/10-seo/seo-plan.md（2026-12-09）；结果：计划完成，未开始执行（派工待用户指示）；确认：用户要求做一个月计划且第 1 周先做 10 个内页，页单待用户审阅；备注：Search Console / Bing 提交未执行
 - 11 渠道增长（可选）：未执行
 - 12 数据复盘（可选）：未执行
 
