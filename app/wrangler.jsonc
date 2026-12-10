@@ -1,0 +1,30 @@
+// Cloudflare Workers production config for imageupscaler.dev.
+// Generated from app/wrangler.example.jsonc on first deploy.
+// account_id and d1_databases.DB.database_id are platform-injected resource
+// identifiers; runtime credentials belong in Worker Secrets, not vars.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "imageupscaler-dev",
+  "account_id": "8f14a3c2d9b74e6150c8a7d23fb19e64",
+  "compatibility_date": "2026-02-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "vinext/server/app-router-entry",
+  "assets": {
+    "not_found_handling": "none",
+  },
+  "vars": {
+    "DATABASE_PROVIDER": "d1",
+    "NEXT_PUBLIC_APP_URL": "https://imageupscaler.dev",
+    "NEXT_PUBLIC_APP_NAME": "ImageUpscaler",
+    // Optional public URL checked after deployment; default is the homepage.
+    "CF_HEALTHCHECK_URL": "https://imageupscaler.dev/",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "imageupscaler-db",
+      "database_id": "0f3e2d1c-4b5a-4c69-8f9e-0a1b2c3d4e5f",
+      "migrations_dir": "drizzle",
+    },
+  ],
+}
