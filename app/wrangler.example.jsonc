@@ -16,10 +16,10 @@
   },
   "vars": {
     "DATABASE_PROVIDER": "d1",
-    "NEXT_PUBLIC_APP_URL": "https://example.invalid",
+    "NEXT_PUBLIC_APP_URL": "https://imageupscaler.dev",
     "NEXT_PUBLIC_APP_NAME": "Your App",
     // Optional public URL to check after deployment; default is the homepage.
-    // "CF_HEALTHCHECK_URL": "https://example.invalid/health",
+    "CF_HEALTHCHECK_URL": "https://imageupscaler.dev/",
   },
   "d1_databases": [
     {
