@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 import { Cta } from '@/blocks/cta';
@@ -82,6 +83,21 @@ export default async function HomePage() {
         <HowItWorks />
         <WhyChoose />
         <Faq />
+        <section
+          aria-label="Related tools"
+          className="border-border bg-muted/30 border-y py-8"
+        >
+          <p className="text-muted-foreground mx-auto max-w-3xl px-4 text-center text-sm">
+            Upscaling many files at once? The free{' '}
+            <Link
+              href="/batch-image-upscaler"
+              className="text-foreground font-medium underline underline-offset-4 hover:no-underline"
+            >
+              batch image upscaler
+            </Link>{' '}
+            handles up to 10 images per run with the same local Real-ESRGAN engine — no sign-up.
+          </p>
+        </section>
         <Cta />
       </main>
       <Footer />

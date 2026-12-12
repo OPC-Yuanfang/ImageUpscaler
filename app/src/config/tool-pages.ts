@@ -40,6 +40,41 @@ export interface ToolPageDef {
 
 export const TOOL_PAGE_DATE = '2026-12-09';
 
+/**
+ * Growth-day (2026-12-12) standalone routes: pages shipped outside the
+ * pinned 10-page registry carry this fixed date instead (never `new Date()`).
+ */
+export const GROWTH_DAY_DATE = '2026-12-12';
+
+/**
+ * Keyword coverage registry (growth day, 2026-12-12). The `/` homepage owns
+ * the head term; each inner page targets a distinct long-tail variant so two
+ * pages never compete for the same query. Before assigning a keyword here,
+ * check it is not already covered by another entry (including `/`).
+ *
+ * 4K intent is split by wording: verb phrases (`upscale image to 4k`) stay
+ * on the `/upscale-image-to-4k` guide, the noun phrase (`4k image upscaler`)
+ * owns the standalone `/4k-image-upscaler` page shipped the same day.
+ */
+export const COVERED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  '/': ['image upscaler', 'upscale image online', 'enlarge image online'],
+  '/batch-image-upscaler': [
+    'batch image upscaler',
+    'bulk image upscaler',
+    'upscale multiple images at once',
+  ],
+  '/upscale-image-to-4k': [
+    'upscale image to 4k',
+    'convert image to 4k',
+    'make image 4k',
+  ],
+  '/4k-image-upscaler': [
+    '4k image upscaler',
+    '4k image upscaler online',
+    'free 4k image upscaler',
+  ],
+};
+
 export const TOOL_PAGES: ToolPageDef[] = [
   {
     slug: 'hd-photo-converter',
@@ -75,7 +110,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     seoTitle: 'Increase Image Resolution Online',
     seoDescription:
       'Increase image resolution online with Real-ESRGAN AI. 2×, 4×, HD or 4K, free and watermark-free — images never leave your browser.',
-    relatedSlugs: ['upscale-image-to-4k', 'hd-photo-converter', 'upscale-png', 'real-esrgan-online'],
+    relatedSlugs: ['upscale-image-to-4k', 'batch-image-upscaler', 'hd-photo-converter', 'real-esrgan-online'],
     priority: 0.8,
     changefreq: 'monthly',
     lastModified: TOOL_PAGE_DATE,
@@ -88,7 +123,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     seoTitle: 'Batch Image Upscaler — 10 at Once, Free',
     seoDescription:
       'Upscale up to 10 images at once for free. One shared setting, ZIP download, 100% local processing — no account, no watermark, no batch paywall.',
-    relatedSlugs: ['upscale-image-to-4k', 'upscale-product-photos', 'increase-image-resolution', 'hd-photo-converter'],
+    relatedSlugs: ['upscale-image-to-4k', 'upscale-product-photos', 'increase-image-resolution', 'anime-image-upscaler'],
     priority: 0.8,
     changefreq: 'monthly',
     lastModified: TOOL_PAGE_DATE,
@@ -153,7 +188,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
     seoTitle: 'Anime Image Upscaler — Free & Online',
     seoDescription:
       'Upscale anime images and illustrations online with Real-ESRGAN. Clean lines, smooth color, free and unlimited — runs locally in your browser.',
-    relatedSlugs: ['ai-art-upscaler', 'upscale-image-to-4k', 'upscale-png', 'real-esrgan-online'],
+    relatedSlugs: ['ai-art-upscaler', 'upscale-image-to-4k', 'batch-image-upscaler', 'real-esrgan-online'],
     priority: 0.8,
     changefreq: 'monthly',
     lastModified: TOOL_PAGE_DATE,
