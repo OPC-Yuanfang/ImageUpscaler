@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { ToolPage } from '@/blocks/tool-page';
 import { getToolPageMetadata } from '@/config/tool-pages';
@@ -8,5 +9,27 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <ToolPage slug="upscale-png" />;
+  return (
+    <>
+      <ToolPage slug="upscale-png" />
+      <section aria-labelledby="fourk-png-links-heading" className="border-border border-t">
+        <div className="mx-auto max-w-3xl px-4 py-12">
+          <h2 id="fourk-png-links-heading" className="text-foreground text-2xl font-semibold">
+            4K output for transparent PNGs
+          </h2>
+          <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
+            Need a logo or sticker at wallpaper size? The{' '}
+            <Link
+              href="/4k-image-upscaler"
+              className="text-foreground font-medium underline underline-offset-4"
+            >
+              4K image upscaler
+            </Link>{' '}
+            enlarges to a 3840px long edge and exports PNG, so transparency survives — pair it
+            with the lossless export settings on this page.
+          </p>
+        </div>
+      </section>
+    </>
+  );
 }

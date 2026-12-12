@@ -41,10 +41,20 @@ export interface ToolPageDef {
 export const TOOL_PAGE_DATE = '2026-12-09';
 
 /**
+ * Growth-day (2026-12-12) standalone routes: pages shipped outside the
+ * pinned 10-page registry carry this fixed date instead (never `new Date()`).
+ */
+export const GROWTH_DAY_DATE = '2026-12-12';
+
+/**
  * Keyword coverage registry (growth day, 2026-12-12). The `/` homepage owns
  * the head term; each inner page targets a distinct long-tail variant so two
  * pages never compete for the same query. Before assigning a keyword here,
  * check it is not already covered by another entry (including `/`).
+ *
+ * 4K intent is split by wording: verb phrases (`upscale image to 4k`) stay
+ * on the `/upscale-image-to-4k` guide, the noun phrase (`4k image upscaler`)
+ * owns the standalone `/4k-image-upscaler` page shipped the same day.
  */
 export const COVERED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   '/': ['image upscaler', 'upscale image online', 'enlarge image online'],
@@ -52,6 +62,16 @@ export const COVERED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     'batch image upscaler',
     'bulk image upscaler',
     'upscale multiple images at once',
+  ],
+  '/upscale-image-to-4k': [
+    'upscale image to 4k',
+    'convert image to 4k',
+    'make image 4k',
+  ],
+  '/4k-image-upscaler': [
+    '4k image upscaler',
+    '4k image upscaler online',
+    'free 4k image upscaler',
   ],
 };
 
