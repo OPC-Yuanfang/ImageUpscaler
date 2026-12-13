@@ -1,26 +1,8 @@
 import { ChevronDown } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-export async function Faq() {
+export async function Faq({ items }: { items: { q: string; a: string }[] }) {
   const t = await getTranslations('landing');
-
-  const items = (
-    [
-      'free',
-      'privacy',
-      'difference',
-      'max_size',
-      'scale_choice',
-      'batch',
-      'formats',
-      'export',
-      'mobile',
-      'watermark',
-    ] as const
-  ).map((key) => ({
-    q: t('faq.items.' + key + '.q'),
-    a: t('faq.items.' + key + '.a'),
-  }));
 
   return (
     <section id="faq" className="scroll-mt-24 py-16 sm:py-24">
@@ -29,9 +11,6 @@ export async function Faq() {
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faq.title')}
           </h2>
-          <p className="text-muted-foreground mt-3 text-base leading-relaxed">
-            {t('faq.description')}
-          </p>
         </div>
 
         <div className="mt-10 space-y-3">

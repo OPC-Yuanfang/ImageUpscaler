@@ -6,14 +6,14 @@ import { TOOL_PAGES } from '../config/tool-pages';
 // Fixed dates only — a lastmod that changes on every crawl stops being
 // trusted. Tool pages carry their registry date; the other pages carry the
 // date their content last actually changed.
-const STATIC_PAGES_DATE = '2026-12-08';
-const HOME_DATE = '2026-12-09';
+const POLICY_DATE = '2026-12-08';
+const HOME_AND_PRICING_DATE = '2026-12-13';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: baseUrl,
-      lastModified: HOME_DATE,
+      lastModified: HOME_AND_PRICING_DATE,
       changeFrequency: 'weekly',
       priority: 1,
     },
@@ -25,25 +25,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     {
       url: `${baseUrl}/pricing`,
-      lastModified: STATIC_PAGES_DATE,
+      lastModified: HOME_AND_PRICING_DATE,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: STATIC_PAGES_DATE,
+      lastModified: POLICY_DATE,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms-of-service`,
-      lastModified: STATIC_PAGES_DATE,
+      lastModified: POLICY_DATE,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/cookie-policy`,
-      lastModified: STATIC_PAGES_DATE,
+      lastModified: POLICY_DATE,
       changeFrequency: 'yearly',
       priority: 0.3,
     },

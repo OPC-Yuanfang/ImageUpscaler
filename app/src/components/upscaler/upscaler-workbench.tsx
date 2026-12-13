@@ -1,20 +1,18 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  ChevronDown,
   CircleAlert,
   Download,
   Eye,
+  ImagePlus,
   Info,
   Loader2,
+  LockKeyhole,
   RefreshCw,
+  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -22,17 +20,18 @@ import {
 import { useTranslations } from 'next-intl';
 
 import {
+  AI_RECOMMENDED_MAX_EDGE,
   buildOutputFilename,
+  computeTargetDimensions,
   createBatchZip,
+  EXTRA_SAMPLES,
   formatFileSize,
   getSampleById,
   MAX_BATCH_FILES,
-  EXTRA_SAMPLES,
   SHOWCASE_SAMPLES,
-  upscaleImageFile,
   UpscaleCancelledError,
+  upscaleImageFile,
   validateImageFile,
-  AI_RECOMMENDED_MAX_EDGE,
   type ExecutionBackend,
   type OutputFormat,
   type ScaleMode,
@@ -40,11 +39,14 @@ import {
   type UpscaleProgressDetail,
   type UpscaleStage,
 } from '@/lib/upscaler';
+import { cn } from '@/lib/utils';
+import { useConsent } from '@/components/consent/consent-provider';
 import {
   BeforeAfterSlider,
   type CompareViewMode,
 } from '@/components/upscaler/before-after-slider';
-import { cn } from '@/lib/utils';
+
+import { trackUpscale, type UpscaleSettings } from './track';
 
 const VALIDATION_REASON: Record<string, string> = {
   unsupported_type: 'Unsupported file type',
@@ -53,6 +55,7 @@ const VALIDATION_REASON: Record<string, string> = {
 };
 
 interface SingleResult {
+  settings: UpscaleSettings;
   url: string;
   beforeUrl: string;
   filename: string;
@@ -80,6 +83,7 @@ interface BatchItem {
   progress: number;
   error?: string;
   result?: {
+    settings: UpscaleSettings;
     url: string;
     blob: Blob;
     filename: string;
@@ -138,16 +142,27 @@ export function UpscalerWorkbench({
   );
   const [viewMode, setViewMode] = useState<CompareViewMode>('split');
 
+  const [advanced, setAdvanced] = useState(false);
+  const { ready, state } = useConsent();
+  const track = useCallback(
+    (...args: Parameters<typeof trackUpscale>) => {
+      if (ready && state.analytics) trackUpscale(...args);
+    },
+    [ready, state.analytics]
+  );
+
   // ---- single mode ----
   const [sampleId, setSampleId] = useState(
     initialPreset?.sampleId ?? SHOWCASE_SAMPLES[0].id
   );
   const [source, setSource] = useState<{
     file: File;
+    input: 'sample' | 'file';
     previewUrl: string;
     width: number;
     height: number;
   } | null>(null);
+  const [loadingSample, setLoadingSample] = useState(false);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{
     stage: UpscaleStage;
@@ -161,36 +176,59 @@ export function UpscalerWorkbench({
 
   // ---- batch mode ----
   const [items, setItems] = useState<BatchItem[]>([]);
+  const [addingFiles, setAddingFiles] = useState(false);
   const [batchRunning, setBatchRunning] = useState(false);
   const [previewItemId, setPreviewItemId] = useState<string | null>(null);
   const [zipping, setZipping] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const batchAbortRef = useRef<AbortController | null>(null);
-  const batchInputRef = useRef<HTMLInputElement>(null);
+
   const [dropActive, setDropActive] = useState(false);
 
-  // Safety net: revoke anything still registered when the workbench unmounts.
-  const cleanupUrls = useRef<Array<() => void>>([]);
+  // Release the last previews on navigation, too. File changes and removals
+  // revoke their own object URLs as soon as they leave the workbench.
+  const current = useRef({ source, result, items });
   useEffect(() => {
-    const urls = cleanupUrls.current;
-    return () => {
-      urls.forEach((revoke) => revoke());
-    };
-  }, []);
+    current.current = { source, result, items };
+  }, [source, result, items]);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      batchAbortRef.current?.abort();
+      const last = current.current;
+      if (last.source) URL.revokeObjectURL(last.source.previewUrl);
+      if (last.result) URL.revokeObjectURL(last.result.url);
+      for (const item of last.items) {
+        URL.revokeObjectURL(item.previewUrl);
+        if (item.result) URL.revokeObjectURL(item.result.url);
+      }
+    },
+    []
+  );
 
   const runSingle = useCallback(
-    async (file: File) => {
-      if (running) return;
+    async (file: File, input: 'file' | 'sample' = 'file') => {
+      if (abortRef.current) return;
       const validation = validateImageFile(file);
       if (!validation.valid) {
         setError(
           t('workbench.error_invalid', {
-            reason: VALIDATION_REASON[validation.errorCode ?? ''] ?? 'Invalid file',
+            reason:
+              VALIDATION_REASON[validation.errorCode ?? ''] ?? 'Invalid file',
           })
         );
         return;
       }
 
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const settings = { engine, scale, format, quality };
+      track('start', input, settings);
+      setViewMode('split');
+      setResult((prev) => {
+        if (prev) URL.revokeObjectURL(prev.url);
+        return null;
+      });
       setError(null);
       setRunning(true);
       setProgress({ stage: 'decoding', percent: 2 });
@@ -198,11 +236,8 @@ export function UpscalerWorkbench({
       const previewUrl = URL.createObjectURL(file);
       setSource((prev) => {
         if (prev) URL.revokeObjectURL(prev.previewUrl);
-        return { file, previewUrl, width: w, height: h };
+        return { file, input, previewUrl, width: w, height: h };
       });
-      const controller = new AbortController();
-      abortRef.current = controller;
-
       try {
         const outcome = await upscaleImageFile(
           file,
@@ -213,10 +248,13 @@ export function UpscalerWorkbench({
               setProgress({ stage, percent, detail }),
           }
         );
+        if (controller.signal.aborted) throw new UpscaleCancelledError();
+        track('complete', input, settings);
         const url = URL.createObjectURL(outcome.blob);
         setResult((prev) => {
           if (prev) URL.revokeObjectURL(prev.url);
           return {
+            settings,
             url,
             beforeUrl: previewUrl,
             filename: buildOutputFilename(file.name, scale, format),
@@ -235,10 +273,15 @@ export function UpscalerWorkbench({
           };
         });
       } catch (err) {
+        track(
+          err instanceof UpscaleCancelledError ? 'cancel' : 'error',
+          input,
+          settings
+        );
         if (err instanceof UpscaleCancelledError) {
           setError(null);
         } else {
-          setError(err instanceof Error ? err.message : String(err));
+          setError(t('workbench.error_generic'));
         }
       } finally {
         setRunning(false);
@@ -246,24 +289,31 @@ export function UpscalerWorkbench({
         abortRef.current = null;
       }
     },
-    [engine, scale, format, quality, running, t]
+    [engine, scale, format, quality, track, t]
   );
 
   const trySample = useCallback(
     async (id: string) => {
       const sample = getSampleById(id);
       if (!sample) return;
+      setLoadingSample(true);
       try {
         const response = await fetch(sample.beforeSrc);
+        if (!response.ok) throw new Error('Sample unavailable');
         const blob = await response.blob();
         await runSingle(
-          new File([blob], `${sample.id}-before.jpg`, { type: 'image/jpeg' })
+          new File([blob], sample.beforeSrc.split('/').pop()!, {
+            type: blob.type,
+          }),
+          'sample'
         );
       } catch {
-        setError('Failed to load the sample image.');
+        setError(t('workbench.sample_failed'));
+      } finally {
+        setLoadingSample(false);
       }
     },
-    [runSingle]
+    [runSingle, t]
   );
 
   const clearSingle = useCallback(() => {
@@ -283,7 +333,7 @@ export function UpscalerWorkbench({
   // ---- paste support (single mode) ----
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      if (mode !== 'single' || running) return;
+      if (mode !== 'single' || running || loadingSample) return;
       const file = Array.from(e.clipboardData?.files ?? []).find((f) =>
         f.type.startsWith('image/')
       );
@@ -291,7 +341,7 @@ export function UpscalerWorkbench({
     };
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
-  }, [mode, running, runSingle]);
+  }, [mode, running, loadingSample, runSingle]);
 
   // ---- batch helpers ----
   const addBatchFiles = useCallback(
@@ -301,7 +351,7 @@ export function UpscalerWorkbench({
       let rejected = 0;
       for (const file of files) {
         if (items.length + accepted.length >= MAX_BATCH_FILES) {
-          rejected += files.length - accepted.length;
+          rejected++;
           break;
         }
         const validation = validateImageFile(file);
@@ -327,14 +377,29 @@ export function UpscalerWorkbench({
       }
       if (rejected > 0) {
         setNotice(
-          rejected > 0 && accepted.length === 0 && files.length === 1
-            ? t('workbench.error_invalid', { reason: 'Unsupported or oversized file' })
+          items.length < MAX_BATCH_FILES &&
+            accepted.length === 0 &&
+            files.length === 1
+            ? t('workbench.error_invalid', {
+                reason: 'Unsupported or oversized file',
+              })
             : t('workbench.error_too_many')
         );
       }
     },
     [items.length, t]
   );
+
+  function handleFiles(files: File[]) {
+    if (!files.length || busy) return;
+    if (mode === 'single' && files.length === 1) {
+      void runSingle(files[0]);
+    } else {
+      setMode('batch');
+      setAddingFiles(true);
+      void addBatchFiles(files).finally(() => setAddingFiles(false));
+    }
+  }
 
   const removeBatchItem = useCallback((id: string) => {
     setItems((prev) => {
@@ -353,13 +418,20 @@ export function UpscalerWorkbench({
     const controller = new AbortController();
     batchAbortRef.current = controller;
 
+    const settings = { engine, scale, format, quality };
     const pending = items.filter((it) => it.status !== 'done');
     for (const item of pending) {
       if (controller.signal.aborted) break;
+      track('start', 'batch', settings);
       setItems((prev) =>
         prev.map((it) =>
           it.id === item.id
-            ? { ...it, status: 'processing' as const, progress: 2, error: undefined }
+            ? {
+                ...it,
+                status: 'processing' as const,
+                progress: 2,
+                error: undefined,
+              }
             : it
         )
       );
@@ -377,6 +449,8 @@ export function UpscalerWorkbench({
               ),
           }
         );
+        if (controller.signal.aborted) throw new UpscaleCancelledError();
+        track('complete', 'batch', settings);
         const url = URL.createObjectURL(outcome.blob);
         setItems((prev) =>
           prev.map((it) =>
@@ -386,9 +460,14 @@ export function UpscalerWorkbench({
                   status: 'done' as const,
                   progress: 100,
                   result: {
+                    settings,
                     url,
                     blob: outcome.blob,
-                    filename: buildOutputFilename(item.file.name, scale, format),
+                    filename: buildOutputFilename(
+                      item.file.name,
+                      scale,
+                      format
+                    ),
                     format: outcome.format,
                     width: outcome.width,
                     height: outcome.height,
@@ -401,12 +480,20 @@ export function UpscalerWorkbench({
           )
         );
       } catch (err) {
+        track(
+          err instanceof UpscaleCancelledError ? 'cancel' : 'error',
+          'batch',
+          settings
+        );
         setItems((prev) =>
           prev.map((it) =>
             it.id === item.id
               ? {
                   ...it,
-                  status: 'error' as const,
+                  status:
+                    err instanceof UpscaleCancelledError
+                      ? ('pending' as const)
+                      : ('error' as const),
                   error:
                     err instanceof UpscaleCancelledError
                       ? undefined
@@ -423,7 +510,7 @@ export function UpscalerWorkbench({
 
     setBatchRunning(false);
     batchAbortRef.current = null;
-  }, [batchRunning, engine, scale, format, quality, items]);
+  }, [batchRunning, engine, scale, format, quality, items, track]);
 
   const downloadZip = useCallback(async () => {
     const done = items.filter((it) => it.result);
@@ -441,55 +528,63 @@ export function UpscalerWorkbench({
       a.href = url;
       a.download = 'upscaled-images.zip';
       a.click();
+      track('zip', 'batch', done[0].result!.settings, done.length);
       setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch {
+      setNotice(t('workbench.batch_failed'));
     } finally {
       setZipping(false);
     }
-  }, [items]);
+  }, [items, t, track]);
 
   const activeSample = useMemo(
     () => getSampleById(sampleId) ?? SHOWCASE_SAMPLES[0],
     [sampleId]
   );
 
-  // Chip row: the homepage shows the 6 showcase samples unchanged; a tool page
-  // whose preset sample is an extra one gets that chip in front for context.
-  const chipSamples = useMemo(
-    () =>
-      EXTRA_SAMPLES.some((s) => s.id === sampleId)
-        ? [getSampleById(sampleId)!, ...SHOWCASE_SAMPLES]
-        : SHOWCASE_SAMPLES,
-    [sampleId]
-  );
+  // Keep a tool's example available when another thumbnail is selected.
+  const extra = EXTRA_SAMPLES.find((s) => s.id === initialPreset?.sampleId);
+  const chipSamples = extra
+    ? [
+        extra,
+        ...SHOWCASE_SAMPLES.filter((s) => s.beforeSrc !== extra.beforeSrc),
+      ].slice(0, 6)
+    : SHOWCASE_SAMPLES;
 
   const previewItem = useMemo(
     () => items.find((it) => it.id === previewItemId && it.result) ?? null,
     [items, previewItemId]
   );
 
-  const showUserCompare = result ?? (previewItem?.result
-    ? {
-        url: previewItem.result.url,
-        beforeUrl: previewItem.previewUrl,
-        filename: previewItem.result.filename,
-        format: previewItem.result.format,
-        width: previewItem.result.width,
-        height: previewItem.result.height,
-        originalWidth: previewItem.originalWidth,
-        originalHeight: previewItem.originalHeight,
-        originalSize: previewItem.file.size,
-        outputSize: previewItem.result.outputSize,
-        durationMs: previewItem.result.durationMs,
-        backend: previewItem.result.backend,
-        capped: false,
-        alreadyTargetOrLarger: false,
-      }
-    : null);
+  const showUserCompare =
+    mode === 'single'
+      ? result
+      : previewItem?.result
+        ? {
+            settings: previewItem.result.settings,
+            url: previewItem.result.url,
+            beforeUrl: previewItem.previewUrl,
+            filename: previewItem.result.filename,
+            format: previewItem.result.format,
+            width: previewItem.result.width,
+            height: previewItem.result.height,
+            originalWidth: previewItem.originalWidth,
+            originalHeight: previewItem.originalHeight,
+            originalSize: previewItem.file.size,
+            outputSize: previewItem.result.outputSize,
+            durationMs: previewItem.result.durationMs,
+            backend: previewItem.result.backend,
+            capped: false,
+            alreadyTargetOrLarger: false,
+          }
+        : null;
 
   // The download must reflect the format that was actually generated, not the
   // currently selected one (which may not have been re-run yet).
   const resultFormatLabel =
-    showUserCompare?.format === 'jpeg' ? 'JPG' : showUserCompare?.format?.toUpperCase();
+    showUserCompare?.format === 'jpeg'
+      ? 'JPG'
+      : (showUserCompare?.format.toUpperCase() ?? '');
 
   const stageLabel = useMemo(() => {
     if (!progress) return '';
@@ -514,8 +609,35 @@ export function UpscalerWorkbench({
     }
   }, [progress, t]);
 
+  const busy =
+    running || batchRunning || zipping || loadingSample || addingFiles;
+  const target =
+    mode === 'single' && source?.width
+      ? computeTargetDimensions(source.width, source.height, scale)
+      : null;
+  const pendingCount = items.filter((it) => !it.result).length;
+  const changed =
+    result &&
+    (result.settings.scale !== scale ||
+      result.settings.format !== format ||
+      result.settings.engine !== engine ||
+      (format !== 'png' && result.settings.quality !== quality));
+  const visibleResult = showUserCompare?.url;
+  useEffect(() => {
+    if (!visibleResult) return;
+    const top = document
+      .getElementById('workbench')
+      ?.getBoundingClientRect().top;
+    if (
+      window.matchMedia('(max-width: 1023px)').matches ||
+      (top !== undefined && top < 50)
+    ) {
+      document.getElementById('workbench')?.scrollIntoView({ block: 'start' });
+    }
+  }, [visibleResult]);
+
   const comparePanel = showUserCompare ? (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <BeforeAfterSlider
         beforeSrc={showUserCompare.beforeUrl}
         afterSrc={showUserCompare.url}
@@ -532,11 +654,12 @@ export function UpscalerWorkbench({
             ['split', t('workbench.compare_split')],
             ['zoom2', t('workbench.compare_zoom2')],
             ['zoom4', t('workbench.compare_zoom4')],
-        ] as Array<[CompareViewMode, string]>
+          ] as Array<[CompareViewMode, string]>
         ).map(([value, label]) => (
           <button
             key={value}
             type="button"
+            aria-pressed={viewMode === value}
             onClick={() => setViewMode(value)}
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
@@ -551,16 +674,20 @@ export function UpscalerWorkbench({
       </div>
 
       {/* precise metrics */}
-      <div className="text-muted-foreground rounded-lg border bg-card px-3 py-2 font-mono text-xs tabular-nums">
+      <div
+        role="status"
+        className="text-muted-foreground bg-card rounded-lg border px-3 py-2 font-mono text-xs tabular-nums"
+      >
         {showUserCompare.originalWidth}×{showUserCompare.originalHeight} (
-        {formatFileSize(showUserCompare.originalSize)}) → {showUserCompare.width}×
-        {showUserCompare.height} ({formatFileSize(showUserCompare.outputSize)}) ·{' '}
+        {formatFileSize(showUserCompare.originalSize)}) →{' '}
+        {showUserCompare.width}×{showUserCompare.height} (
+        {formatFileSize(showUserCompare.outputSize)}) ·{' '}
         {(showUserCompare.durationMs / 1000).toFixed(2)}s ·{' '}
         {showUserCompare.backend.toUpperCase()}
       </div>
 
       {(showUserCompare.capped || showUserCompare.alreadyTargetOrLarger) && (
-        <div className="text-muted-foreground flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs">
+        <div className="text-muted-foreground bg-muted/40 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs">
           <Info className="text-primary mt-0.5 size-3.5 shrink-0" />
           {showUserCompare.capped
             ? showUserCompare.capReason === 'max_pixels'
@@ -570,10 +697,17 @@ export function UpscalerWorkbench({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 lg:order-first">
         <a
           href={showUserCompare.url}
           download={showUserCompare.filename}
+          onClick={() =>
+            track(
+              'download',
+              mode === 'batch' ? 'batch' : source!.input,
+              showUserCompare.settings
+            )
+          }
           className={cn(
             'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold',
             'bg-primary text-primary-foreground hover:bg-primary/90'
@@ -582,107 +716,132 @@ export function UpscalerWorkbench({
           <Download className="size-4" />
           {t('workbench.download', { format: resultFormatLabel })}
         </a>
-        {result && source && (
-          <button
-            type="button"
-            disabled={running}
-            onClick={() => void runSingle(source.file)}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
-          >
-            <RefreshCw className="size-4" />
-            {t('workbench.rerun')}
-          </button>
-        )}
         <button
           type="button"
           onClick={() => {
-            clearSingle();
-            setPreviewItemId(null);
+            if (mode === 'single') clearSingle();
+            else setPreviewItemId(null);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-accent"
+          className="hover:bg-accent inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium"
         >
           <X className="size-4" />
-          {t('workbench.clear')}
+          {mode === 'single' ? t('workbench.clear') : t('workbench.closed')}
         </button>
       </div>
     </div>
+  ) : mode === 'single' && running && source ? (
+    <div className="bg-muted relative aspect-[4/3] overflow-hidden rounded-xl">
+      <img
+        src={source.previewUrl}
+        alt=""
+        className="size-full object-contain"
+      />
+      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-4 py-2 text-sm whitespace-nowrap text-white">
+        {t('workbench.loading_preview')}
+      </span>
+    </div>
   ) : (
-    <div className="space-y-4">
+    <div>
       <BeforeAfterSlider
+        key={activeSample.id}
         beforeSrc={activeSample.beforeSrc}
         afterSrc={activeSample.afterSrc}
-        alt={`${activeSample.id} sample — before and after 4× Real-ESRGAN upscale`}
+        alt={
+          t('workbench.sample_names.' + activeSample.id) +
+          ' before and after AI upscaling'
+        }
         beforeLabel={t('workbench.before_label')}
         afterLabel={t('workbench.after_label')}
         viewMode="split"
       />
-      <p className="text-muted-foreground text-center text-sm">
-        {t('workbench.samples_title')}
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {chipSamples.map((sample) => (
+      <div className="text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-1 text-xs">
+        <span>{t('workbench.samples_title')}</span>
+        <span className="tabular-nums">
+          {t('workbench.sample_meta', {
+            beforeW: activeSample.beforeWidth,
+            beforeH: activeSample.beforeHeight,
+            afterW: activeSample.afterWidth,
+            afterH: activeSample.afterHeight,
+            scale: t('workbench.scale_' + activeSample.scale),
+          })}
+        </span>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 gap-2 sm:gap-2.5">
+          {chipSamples.map((sample) => (
+            <button
+              disabled={busy}
+              key={sample.id}
+              type="button"
+              aria-pressed={sample.id === activeSample.id}
+              title={t('workbench.sample_names.' + sample.id)}
+              onClick={() => setSampleId(sample.id)}
+              className="bg-muted hover:ring-primary/40 aria-pressed:ring-primary ring-offset-card aspect-square w-full max-w-12 min-w-0 overflow-hidden rounded-lg transition-shadow hover:ring-2 aria-pressed:ring-2 aria-pressed:ring-offset-2"
+            >
+              <img
+                src={sample.beforeSrc}
+                alt={t('workbench.sample_names.' + sample.id)}
+                className="size-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+        {mode === 'single' && (
           <button
-            key={sample.id}
             type="button"
-            onClick={() => setSampleId(sample.id)}
-            className={cn(
-              'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-              sampleId === sample.id
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-secondary text-secondary-foreground hover:bg-accent'
-            )}
+            disabled={busy}
+            onClick={() => void trySample(activeSample.id)}
+            className="text-primary hover:bg-accent inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 sm:w-auto"
           >
-            {sample.id.charAt(0).toUpperCase() + sample.id.slice(1)}
+            {t('workbench.try_sample')} <ArrowRight className="size-4" />
           </button>
-        ))}
-      </div>
-      <div className="text-muted-foreground text-center font-mono text-xs tabular-nums">
-        {t('workbench.sample_meta', {
-          beforeW: activeSample.beforeWidth,
-          beforeH: activeSample.beforeHeight,
-          afterW: activeSample.afterWidth,
-          afterH: activeSample.afterHeight,
-        })}
-      </div>
-      <div className="flex justify-center">
-        <button
-          type="button"
-          disabled={running}
-          onClick={() => void trySample(activeSample.id)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-        >
-          {t('workbench.try_sample')}
-          <ArrowRight className="size-4" />
-        </button>
+        )}
       </div>
     </div>
   );
 
   return (
-    <div id="workbench" className="scroll-mt-24">
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* ---- Left: preview & compare ---- */}
-        <div className="order-2 lg:order-1 lg:col-span-7">
-          <div className="bg-card border-border/60 rounded-2xl border p-4 shadow-sm sm:p-5">
+    <div id="workbench" className="scroll-mt-20">
+      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
+        <div
+          className={cn(
+            'min-w-0 lg:order-1 lg:col-span-7',
+            showUserCompare ? 'order-1' : 'order-2'
+          )}
+        >
+          <div className="bg-card rounded-2xl border p-3 shadow-sm sm:p-4">
             {comparePanel}
           </div>
         </div>
-
-        {/* ---- Right: control & upload ---- */}
-        <div className="order-1 lg:order-2 lg:col-span-5">
-          <div className="bg-card border-border/60 space-y-5 rounded-2xl border p-4 shadow-sm sm:p-5">
+        <div
+          className={cn(
+            'min-w-0 lg:order-2 lg:col-span-5',
+            !advanced &&
+              !showUserCompare &&
+              !running &&
+              !items.length &&
+              'lg:self-stretch',
+            showUserCompare ? 'order-2' : 'order-1'
+          )}
+        >
+          <div className="bg-card flex h-full flex-col gap-4 rounded-2xl border p-4 shadow-sm sm:gap-5 sm:p-6">
             {/* mode tabs */}
             <div className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
               {(
                 [
                   ['single', t('workbench.mode_single')],
                   ['batch', t('workbench.mode_batch')],
-              ] as Array<['single' | 'batch', string]>
+                ] as Array<['single' | 'batch', string]>
               ).map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setMode(value)}
+                  disabled={busy}
+                  aria-pressed={mode === value}
+                  onClick={() => {
+                    setMode(value);
+                    setViewMode('split');
+                  }}
                   className={cn(
                     'rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
                     mode === value
@@ -691,187 +850,255 @@ export function UpscalerWorkbench({
                   )}
                 >
                   {label}
-                  {value === 'batch' && (
-                    <span className="text-primary ml-1.5 text-[10px] font-bold uppercase">
-                      {t('workbench.batch_free')}
-                    </span>
-                  )}
                 </button>
               ))}
             </div>
 
-            {/* engine cards */}
-            <div>
-              <div className="text-muted-foreground mb-1.5 text-xs font-semibold tracking-wide uppercase">
-                {t('workbench.engine_label')}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    ['ai', t('workbench.engine_ai_title'), t('workbench.engine_ai_desc')],
-                    ['fast', t('workbench.engine_fast_title'), t('workbench.engine_fast_desc')],
-                ] as Array<[UpscaleEngine, string, string]>
-                ).map(([value, title, desc]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setEngine(value)}
-                    className={cn(
-                      'rounded-xl border p-3 text-left transition-colors',
-                      engine === value
-                        ? 'border-primary bg-accent/60'
-                        : 'border-border hover:bg-accent/40'
-                    )}
-                  >
-                    <div className="text-sm font-semibold">{title}</div>
-                    <div className="text-muted-foreground mt-0.5 text-xs">
-                      {desc}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* scale */}
-            <div>
-              <div className="text-muted-foreground mb-1.5 text-xs font-semibold tracking-wide uppercase">
-                {t('workbench.scale_label')}
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {(
-                  [
-                    ['2x', t('workbench.scale_2x')],
-                    ['4x', t('workbench.scale_4x')],
-                    ['hd', t('workbench.scale_hd')],
-                    ['4k', t('workbench.scale_4k')],
-                ] as Array<[ScaleMode, string]>
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setScale(value)}
-                    className={cn(
-                      'rounded-lg border px-2 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
-                      scale === value
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border hover:bg-accent'
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* format + quality */}
-            <div>
-              <div className="text-muted-foreground mb-1.5 text-xs font-semibold tracking-wide uppercase">
-                {t('workbench.format_label')}
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    ['png', 'PNG'],
-                    ['jpeg', 'JPG'],
-                    ['webp', 'WEBP'],
-                ] as Array<[OutputFormat, string]>
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setFormat(value)}
-                    className={cn(
-                      'rounded-lg border px-2 py-1.5 text-sm font-medium transition-colors',
-                      format === value
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border hover:bg-accent'
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {format !== 'png' && (
-                <div className="mt-3">
-                  <div className="text-muted-foreground mb-1 flex justify-between text-xs">
-                    <span>{t('workbench.quality_label')}</span>
-                    <span className="font-mono tabular-nums">
-                      {Math.round(quality * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={70}
-                    max={100}
-                    value={Math.round(quality * 100)}
-                    onChange={(e) => setQuality(Number(e.target.value) / 100)}
-                    className="accent-primary w-full"
-                    aria-label={t('workbench.quality_label')}
-                  />
-                </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
+              onChange={(e) => {
+                handleFiles(Array.from(e.target.files ?? []));
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDropActive(true);
+              }}
+              onDragLeave={() => setDropActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDropActive(false);
+                handleFiles(Array.from(e.dataTransfer.files));
+              }}
+              className={cn(
+                'group flex w-full flex-col items-center justify-center gap-3 rounded-xl border-[1.5px] border-dashed px-3 text-center transition-colors disabled:opacity-60',
+                (source && mode === 'single') ||
+                  (mode === 'batch' && items.length)
+                  ? 'py-4'
+                  : 'py-6 sm:py-10 lg:flex-1',
+                dropActive
+                  ? 'border-primary bg-accent'
+                  : 'border-primary/35 bg-primary/[.035] hover:bg-primary/[.07] hover:border-primary'
               )}
-            </div>
-
-            {mode === 'single' ? (
-              /* ---- single upload ---- */
-              <div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void runSingle(file);
-                    e.target.value = '';
-                  }}
-                  className="hidden"
+            >
+              {!(mode === 'single' ? source : items.length) && (
+                <ImagePlus
+                  strokeWidth={1.6}
+                  className="text-primary size-8 sm:size-10"
                 />
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => fileInputRef.current?.click()}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDropActive(true);
-                  }}
-                  onDragLeave={() => setDropActive(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDropActive(false);
-                    const file = e.dataTransfer.files?.[0];
-                    if (file) void runSingle(file);
-                  }}
-                  className={cn(
-                    'flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors',
-                    dropActive
-                      ? 'border-primary bg-accent/60'
-                      : 'border-border hover:border-primary/50'
-                  )}
-                >
-                  <Upload className="text-muted-foreground size-6" />
-                  <span className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold">
-                    {t('workbench.upload_button')}
+              )}
+              <span className="bg-primary text-primary-foreground group-hover:bg-primary/90 inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold shadow-sm">
+                <Upload className="size-4.5" />
+                {mode === 'single'
+                  ? t(
+                      source
+                        ? 'workbench.change_image'
+                        : 'workbench.upload_button'
+                    )
+                  : t(
+                      items.length
+                        ? 'workbench.batch_add'
+                        : 'workbench.upload_button_batch'
+                    )}
+              </span>
+              <span className="text-muted-foreground text-sm">
+                {t(
+                  mode === 'single'
+                    ? 'workbench.upload_hint'
+                    : 'workbench.batch_hint'
+                )}
+              </span>
+              <span className="text-muted-foreground text-xs">
+                {t('workbench.upload_formats')}
+              </span>
+            </button>
+            <fieldset disabled={busy} className="min-w-0 space-y-4">
+              {/* scale */}
+              <div>
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-1">
+                  <span className="text-sm font-semibold">
+                    {t('workbench.scale_label')}
                   </span>
                   <span className="text-muted-foreground text-xs">
-                    {t('workbench.upload_hint')}
+                    {t('workbench.scale_hint.' + scale)}
                   </span>
                 </div>
-                <p className="text-muted-foreground mt-2 text-center text-[11px]">
-                  {t('workbench.upload_formats')}
-                </p>
-                <div className="text-muted-foreground mt-2 flex items-center justify-center gap-3 text-[11px]">
-                  <span>✓ {t('workbench.trust_free')}</span>
-                  <span>✓ {t('workbench.trust_no_watermark')}</span>
-                  <span>✓ {t('workbench.trust_local')}</span>
+                <div className="grid grid-cols-4 gap-2">
+                  {(
+                    [
+                      ['2x', t('workbench.scale_2x')],
+                      ['4x', t('workbench.scale_4x')],
+                      ['hd', t('workbench.scale_hd')],
+                      ['4k', t('workbench.scale_4k')],
+                    ] as Array<[ScaleMode, string]>
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={scale === value}
+                      onClick={() => setScale(value)}
+                      className={cn(
+                        'rounded-lg border px-2 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors',
+                        scale === value
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border hover:bg-accent'
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
+              </div>
 
+              <div className="border-t pt-3.5">
+                <button
+                  type="button"
+                  onClick={() => setAdvanced(!advanced)}
+                  aria-expanded={advanced}
+                  aria-label={t('workbench.advanced')}
+                  className="hover:text-primary flex w-full flex-wrap items-center gap-2 text-sm font-medium"
+                >
+                  <SlidersHorizontal className="size-4" />
+                  {t('workbench.advanced')}
+                  <span className="text-muted-foreground ml-auto text-xs font-normal">
+                    {engine === 'ai' ? 'AI' : 'Fast'} ·{' '}
+                    {format === 'jpeg' ? 'JPG' : format.toUpperCase()}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'size-4 transition-transform',
+                      advanced && 'rotate-180'
+                    )}
+                  />
+                </button>
+                {advanced && (
+                  <div className="mt-4 space-y-4">
+                    {/* engine cards */}
+                    <div>
+                      <div className="text-muted-foreground mb-1.5 text-xs font-semibold tracking-wide uppercase">
+                        {t('workbench.engine_label')}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(
+                          [
+                            [
+                              'ai',
+                              t('workbench.engine_ai_title'),
+                              t('workbench.engine_ai_desc'),
+                            ],
+                            [
+                              'fast',
+                              t('workbench.engine_fast_title'),
+                              t('workbench.engine_fast_desc'),
+                            ],
+                          ] as Array<[UpscaleEngine, string, string]>
+                        ).map(([value, title, desc]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={engine === value}
+                            onClick={() => setEngine(value)}
+                            className={cn(
+                              'rounded-xl border p-3 text-left transition-colors',
+                              engine === value
+                                ? 'border-primary bg-accent/60'
+                                : 'border-border hover:bg-accent/40'
+                            )}
+                          >
+                            <div className="text-sm font-semibold">{title}</div>
+                            <div className="text-muted-foreground mt-0.5 text-xs">
+                              {desc}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* format + quality */}
+                    <div>
+                      <div className="text-muted-foreground mb-1.5 text-xs font-semibold tracking-wide uppercase">
+                        {t('workbench.format_label')}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(
+                          [
+                            ['png', 'PNG'],
+                            ['jpeg', 'JPG'],
+                            ['webp', 'WEBP'],
+                          ] as Array<[OutputFormat, string]>
+                        ).map(([value, label]) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={format === value}
+                            onClick={() => setFormat(value)}
+                            className={cn(
+                              'rounded-lg border px-2 py-1.5 text-sm font-medium transition-colors',
+                              format === value
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'border-border hover:bg-accent'
+                            )}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      {format !== 'png' && (
+                        <div className="mt-3">
+                          <div className="text-muted-foreground mb-1 flex justify-between text-xs">
+                            <span>{t('workbench.quality_label')}</span>
+                            <span className="font-mono tabular-nums">
+                              {Math.round(quality * 100)}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={70}
+                            max={100}
+                            value={Math.round(quality * 100)}
+                            onChange={(e) =>
+                              setQuality(Number(e.target.value) / 100)
+                            }
+                            className="accent-primary w-full"
+                            aria-label={t('workbench.quality_label')}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </fieldset>
+
+            {mode === 'single' ? (
+              <div className="empty:hidden">
+                {source && !running && (!result || changed) && (
+                  <button
+                    type="button"
+                    onClick={() => void runSingle(source.file, source.input)}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"
+                  >
+                    <RefreshCw className="size-4" />
+                    {t(result ? 'workbench.rerun' : 'workbench.retry')}
+                    {target && (
+                      <span className="tabular-nums">
+                        {target.width} × {target.height}
+                      </span>
+                    )}
+                  </button>
+                )}
                 {/* AI large-image hint */}
                 {source &&
+                  !running &&
                   engine === 'ai' &&
                   Math.max(source.width, source.height) >
                     AI_RECOMMENDED_MAX_EDGE && (
@@ -881,7 +1108,10 @@ export function UpscalerWorkbench({
                         {t('workbench.ai_large_hint')}
                         <button
                           type="button"
-                          onClick={() => setEngine('fast')}
+                          onClick={() => {
+                            setEngine('fast');
+                            setAdvanced(true);
+                          }}
                           className="mt-1 block font-semibold underline underline-offset-2"
                         >
                           {t('workbench.ai_large_switch')} →
@@ -892,7 +1122,7 @@ export function UpscalerWorkbench({
 
                 {/* progress */}
                 {running && progress && (
-                  <div className="mt-3">
+                  <div role="status" className="mt-3">
                     <div className="text-muted-foreground mb-1 flex justify-between text-xs">
                       <span className="flex items-center gap-1.5">
                         <Loader2 className="size-3.5 animate-spin" />
@@ -919,7 +1149,10 @@ export function UpscalerWorkbench({
                 )}
 
                 {error && (
-                  <div className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                  <div
+                    role="alert"
+                    className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                  >
                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                     <span>{error}</span>
                   </div>
@@ -927,70 +1160,18 @@ export function UpscalerWorkbench({
               </div>
             ) : (
               /* ---- batch queue ---- */
-              <div>
-                <input
-                  ref={batchInputRef}
-                  type="file"
-                  multiple
-                  accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
-                  onChange={(e) => {
-                    const files = Array.from(e.target.files ?? []);
-                    void addBatchFiles(files);
-                    e.target.value = '';
-                  }}
-                  className="hidden"
-                />
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => batchInputRef.current?.click()}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      batchInputRef.current?.click();
-                    }
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDropActive(true);
-                  }}
-                  onDragLeave={() => setDropActive(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDropActive(false);
-                    void addBatchFiles(Array.from(e.dataTransfer.files ?? []));
-                  }}
-                  className={cn(
-                    'flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors',
-                    dropActive
-                      ? 'border-primary bg-accent/60'
-                      : 'border-border hover:border-primary/50'
-                  )}
-                >
-                  <Upload className="text-muted-foreground size-6" />
-                  <span className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold">
-                    {t('workbench.upload_button_batch')}
-                  </span>
-                  <span className="text-muted-foreground text-xs">
-                    {t('workbench.upload_hint')}
-                  </span>
-                </div>
-                <p className="text-muted-foreground mt-2 text-center text-[11px]">
-                  {t('workbench.upload_formats')}
-                </p>
-
+              <div className={items.length || notice ? '' : 'hidden'}>
                 {notice && (
-                  <div className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                  <div
+                    role="alert"
+                    className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                  >
                     <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
                     <span>{notice}</span>
                   </div>
                 )}
 
                 <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-                  {items.length === 0 && (
-                    <li className="text-muted-foreground rounded-lg border border-dashed px-3 py-4 text-center text-xs">
-                      {t('workbench.batch_empty')}
-                    </li>
-                  )}
                   {items.map((item) => (
                     <li
                       key={item.id}
@@ -1055,8 +1236,18 @@ export function UpscalerWorkbench({
                             <a
                               href={item.result.url}
                               download={item.result.filename}
+                              onClick={() =>
+                                track(
+                                  'download',
+                                  'batch',
+                                  item.result!.settings
+                                )
+                              }
                               title={t('workbench.download', {
-                                format: format.toUpperCase(),
+                                format:
+                                  item.result.format === 'jpeg'
+                                    ? 'JPG'
+                                    : item.result.format.toUpperCase(),
                               })}
                               className="text-muted-foreground hover:text-foreground p-1"
                             >
@@ -1067,6 +1258,7 @@ export function UpscalerWorkbench({
                         <button
                           type="button"
                           title={t('workbench.batch_remove')}
+                          disabled={busy}
                           onClick={() => removeBatchItem(item.id)}
                           className="text-muted-foreground hover:text-destructive p-1"
                         >
@@ -1077,7 +1269,7 @@ export function UpscalerWorkbench({
                   ))}
                 </ul>
 
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   {batchRunning ? (
                     <button
                       type="button"
@@ -1086,27 +1278,35 @@ export function UpscalerWorkbench({
                     >
                       {t('workbench.cancel')}
                     </button>
-                  ) : (
+                  ) : pendingCount ? (
                     <button
                       type="button"
-                      disabled={items.length === 0}
+                      disabled={busy}
                       onClick={() => void runBatch()}
                       className="bg-primary text-primary-foreground hover:bg-primary/90 flex-1 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
                     >
                       {t('workbench.batch_upscale_all', {
-                        count: items.filter((it) => it.status !== 'done').length,
+                        count: pendingCount,
                       })}
                     </button>
+                  ) : (
+                    <span
+                      role="status"
+                      className="text-muted-foreground flex flex-1 items-center text-sm"
+                    >
+                      {t('workbench.batch_ready', { count: items.length })}
+                    </span>
                   )}
                   <button
                     type="button"
-                    disabled={
-                      zipping ||
-                      items.filter((it) => it.result).length === 0 ||
-                      batchRunning
-                    }
+                    disabled={busy || !items.some((it) => it.result)}
                     onClick={() => void downloadZip()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-accent disabled:opacity-50"
+                    className={cn(
+                      'inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50',
+                      pendingCount
+                        ? 'hover:bg-accent'
+                        : 'bg-primary hover:bg-primary/90 text-primary-foreground'
+                    )}
                   >
                     {zipping ? (
                       <Loader2 className="size-4 animate-spin" />
@@ -1118,6 +1318,9 @@ export function UpscalerWorkbench({
                 </div>
               </div>
             )}
+            <p className="text-muted-foreground flex items-center justify-center gap-1.5 text-xs">
+              <LockKeyhole className="size-3.5" /> {t('workbench.trust_local')}
+            </p>
           </div>
         </div>
       </div>

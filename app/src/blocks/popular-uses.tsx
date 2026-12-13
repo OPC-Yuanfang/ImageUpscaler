@@ -3,9 +3,9 @@ import {
   FileImage,
   Frame,
   Image as ImageIcon,
+  Layers,
   MonitorSmartphone,
-  Printer,
-  ShoppingBag,
+  ScanLine,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
@@ -13,12 +13,12 @@ import { Link } from '@/core/i18n/navigation';
 
 // Each popular use maps to the inner tool page preset for that job.
 const POPULAR_HREFS: Record<string, string> = {
-  print: '/upscale-image-to-4k',
-  ecommerce: '/upscale-product-photos',
-  art: '/ai-art-upscaler',
+  batch: '/batch-image-upscaler',
+  png: '/upscale-png',
+  ai: '/ai-art-upscaler',
   social: '/hd-photo-converter',
   archives: '/jpeg-artifact-remover',
-  screenshots: '/upscale-png',
+  anime: '/anime-image-upscaler',
 };
 
 export async function PopularUses() {
@@ -26,12 +26,12 @@ export async function PopularUses() {
 
   const items = (
     [
-      ['print', Printer],
-      ['ecommerce', ShoppingBag],
-      ['art', Frame],
+      ['batch', Layers],
+      ['png', ScanLine],
+      ['ai', Frame],
       ['social', MonitorSmartphone],
       ['archives', FileImage],
-      ['screenshots', ImageIcon],
+      ['anime', ImageIcon],
     ] as const
   ).map(([key, Icon]) => ({
     title: t('popular.items.' + key + '.title'),
@@ -61,7 +61,7 @@ export async function PopularUses() {
             >
               <div className="flex items-start justify-between">
                 <item.Icon className="text-primary size-6" />
-                <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-4 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
               <h3 className="mt-3 font-semibold">{item.title}</h3>
               <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
@@ -70,10 +70,6 @@ export async function PopularUses() {
             </Link>
           ))}
         </div>
-
-        <p className="text-muted-foreground mt-6 text-center text-sm">
-          {t('popular.hint')}
-        </p>
       </div>
     </section>
   );

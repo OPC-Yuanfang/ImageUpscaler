@@ -10,7 +10,10 @@ export async function HowItWorks() {
   }));
 
   return (
-    <section id="how-it-works" className="scroll-mt-24 py-16 sm:py-24">
+    <section
+      id="how-it-works"
+      className="bg-muted/35 scroll-mt-16 border-y py-12 sm:py-16"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -21,13 +24,13 @@ export async function HowItWorks() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step) => (
             <div
               key={step.number}
-              className="bg-card border-border/60 rounded-xl border p-5"
+              className="border-primary/30 border-l-2 pl-4"
             >
-              <div className="text-primary font-mono text-sm font-bold">
+              <div className="text-primary font-mono text-xs font-bold">
                 {step.number}
               </div>
               <h3 className="mt-2 font-semibold">{step.title}</h3>

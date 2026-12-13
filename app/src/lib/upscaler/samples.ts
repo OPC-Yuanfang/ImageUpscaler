@@ -77,12 +77,37 @@ export const SHOWCASE_SAMPLES: ShowcaseSample[] = [
 
 /**
  * Inner-page-only samples — deliberately separate from SHOWCASE_SAMPLES so the
- * homepage carousel (and its test assertions) stays untouched. Currently the
+ * homepage carousel (and its test assertions) stays untouched. The
  * `jpeg` artifact demo: the same CC0 photo as `general`, saved at JPEG quality
  * 22 so 8x8 blocking is clearly visible, then reconstructed 4x by the real
  * model.onnx (see scripts/generate-extra-samples.ts).
  */
 export const EXTRA_SAMPLES: ShowcaseSample[] = [
+  // Real browser outputs. The transparent icon is a raster of public/logo.svg.
+  {
+    id: 'logo',
+    engine: 'ai',
+    scale: '4x',
+    beforeSrc: '/samples/logo-before.png',
+    afterSrc: '/samples/logo-after.png',
+    beforeWidth: 160,
+    beforeHeight: 120,
+    afterWidth: 640,
+    afterHeight: 480,
+    license: 'Original UI',
+  },
+  {
+    id: 'uhd',
+    engine: 'ai',
+    scale: '4k',
+    beforeSrc: '/samples/scenery-before.jpg',
+    afterSrc: '/samples/uhd-after.webp',
+    beforeWidth: 320,
+    beforeHeight: 240,
+    afterWidth: 3840,
+    afterHeight: 2880,
+    license: 'CC0',
+  },
   {
     id: 'jpeg',
     engine: 'ai',

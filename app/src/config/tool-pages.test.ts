@@ -10,7 +10,7 @@ import sitemap from '../app/sitemap';
 const APP_ROOT = path.resolve(process.cwd());
 const SLUGS = TOOL_PAGES.map((p) => p.slug);
 
-const TOOLS_JSON: Record<string, Record<string, unknown>> = JSON.parse(
+const TOOLS_JSON: Record<string, Record<string, unknown> | string> = JSON.parse(
   fs.readFileSync(
     path.join(APP_ROOT, 'src/config/locale/messages/en/tools.json'),
     'utf8'
@@ -150,7 +150,7 @@ describe('TOOL_PAGES registry', () => {
         assert.notEqual(related, page.slug, 'no self-reference');
       }
 
-    assert.equal(page.lastModified, '2026-12-09');
+      assert.equal(page.lastModified, '2026-12-13');
     assert.ok(page.priority > 0 && page.priority <= 1);
     assert.ok(['weekly', 'monthly', 'yearly'].includes(page.changefreq));
     }
@@ -186,7 +186,16 @@ describe('TOOL_PAGES registry', () => {
   it('keeps extra samples separate from SHOWCASE_SAMPLES', () => {
     assert.equal(SHOWCASE_SAMPLES.length, 6);
     assert.ok(!SHOWCASE_SAMPLES.some((s) => s.id === 'jpeg'));
-    assert.equal(EXTRA_SAMPLES.length, 1);
+    assert.equal(EXTRA_SAMPLES.length, 3);
+    for (const sample of EXTRA_SAMPLES) {
+      assert.ok(fs.existsSync(path.join(APP_ROOT, 'public', sample.beforeSrc)));
+      assert.ok(fs.existsSync(path.join(APP_ROOT, 'public', sample.afterSrc)));
+    }
+    const logo = getSampleById(getToolPage('upscale-png')!.preset.sampleId)!;
+    const uhd = getSampleById(getToolPage('upscale-image-to-4k')!.preset.sampleId)!;
+    assert.match(logo.beforeSrc, /\.png$/);
+    assert.match(logo.afterSrc, /\.png$/);
+    assert.equal(uhd.afterWidth, 3840);
     assert.equal(getSampleById('jpeg')?.id, 'jpeg');
   });
 

@@ -29,6 +29,7 @@ export async function Header({
   const navLinks =
     variant === 'home'
       ? [
+          { href: '/#how-it-works', label: t('nav.how_it_works') },
           { href: '/#use-cases', label: t('nav.use_cases') },
           { href: '/#faq', label: t('nav.faq') },
         ]

@@ -1,19 +1,16 @@
 import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import { SHOWCASE_SAMPLES } from '@/lib/upscaler';
 import { Link } from '@/core/i18n/navigation';
-import {
-  BeforeAfterSlider,
-  type CompareViewMode,
-} from '@/components/upscaler/before-after-slider';
+import { SHOWCASE_SAMPLES } from '@/lib/upscaler';
+import { BeforeAfterSlider } from '@/components/upscaler/before-after-slider';
 
-// "Try it yourself" deep-links to the inner page preset for each scenario.
+// "{item.action}" deep-links to the inner page preset for each scenario.
 const USE_CASE_HREFS: Record<string, string> = {
   photos: '/upscale-image-to-4k',
   ecommerce: '/upscale-product-photos',
   portraits: '/increase-image-resolution',
-  artwork: '/anime-image-upscaler',
+  artwork: '/ai-art-upscaler',
 };
 
 interface UseCaseItem {
@@ -21,25 +18,27 @@ interface UseCaseItem {
   title: string;
   description: string;
   href: string;
+  action: string;
 }
 
 export async function UseCases() {
   const t = await getTranslations('landing');
 
-  const items: UseCaseItem[] = (['photos', 'ecommerce', 'portraits', 'artwork'] as const).map(
-    (key) => ({
-      sampleId: t('use_cases.items.' + key + '.sample'),
-      title: t('use_cases.items.' + key + '.title'),
-      description: t('use_cases.items.' + key + '.description'),
-      href: USE_CASE_HREFS[key],
-    })
-  );
+  const items: UseCaseItem[] = (
+    ['photos', 'ecommerce', 'portraits', 'artwork'] as const
+  ).map((key) => ({
+    sampleId: t('use_cases.items.' + key + '.sample'),
+    title: t('use_cases.items.' + key + '.title'),
+    description: t('use_cases.items.' + key + '.description'),
+    href: USE_CASE_HREFS[key],
+    action: t('use_cases.items.' + key + '.action'),
+  }));
 
   const sampleFor = (id: string) =>
     SHOWCASE_SAMPLES.find((s) => s.id === id) ?? SHOWCASE_SAMPLES[0];
 
   return (
-    <section id="use-cases" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="use-cases" className="scroll-mt-24 pb-14 sm:pb-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -50,23 +49,20 @@ export async function UseCases() {
           </p>
         </div>
 
-        <div className="mt-12 space-y-16 sm:space-y-20">
-          {items.map((item, index) => {
+        <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2">
+          {items.map((item) => {
             const sample = sampleFor(item.sampleId);
-            const flipped = index % 2 === 1;
+
             return (
-              <div
-                key={item.title}
-                className="grid items-center gap-8 lg:grid-cols-2"
-              >
-                <div className={flipped ? 'lg:order-2' : undefined}>
+              <div key={item.title} className="min-w-0">
+                <div>
                   <BeforeAfterSlider
                     beforeSrc={sample.beforeSrc}
                     afterSrc={sample.afterSrc}
                     alt={`${item.title} — before and after 4× Real-ESRGAN upscale`}
                     beforeLabel="Before"
                     afterLabel="After"
-                    viewMode={'split' as CompareViewMode}
+                    lazy
                   />
                   <p className="text-muted-foreground mt-2 text-center font-mono text-xs tabular-nums">
                     {sample.beforeWidth}×{sample.beforeHeight} →{' '}
@@ -74,7 +70,7 @@ export async function UseCases() {
                     v3
                   </p>
                 </div>
-                <div className={flipped ? 'lg:order-1' : undefined}>
+                <div className="mt-4">
                   <h3 className="text-2xl font-semibold tracking-tight">
                     {item.title}
                   </h3>
@@ -85,7 +81,7 @@ export async function UseCases() {
                     href={item.href}
                     className="text-primary mt-4 inline-flex items-center gap-1.5 text-sm font-semibold hover:opacity-80"
                   >
-                    Try it yourself
+                    {item.action}
                     <ArrowRight className="size-4" />
                   </Link>
                 </div>

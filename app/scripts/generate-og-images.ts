@@ -8,13 +8,14 @@
  * Titles come from the en tools.json; sample mapping comes from the tool-page
  * registry, so this script stays in sync with the pages automatically.
  *
- * Usage: node --import tsx scripts/generate-og-images.ts
+ * Usage: node --import tsx scripts/generate-og-images.ts [index | tool slug ...]
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { hero } from '../src/config/locale/messages/en/landing.json';
 import { getSampleById } from '../src/lib/upscaler/samples';
 import { TOOL_PAGES } from '../src/config/tool-pages';
 
@@ -24,7 +25,7 @@ const APP_ROOT = path.resolve(import.meta.dirname, '..');
 const OG_DIR = path.join(APP_ROOT, 'public/og');
 const PUBLIC_DIR = path.join(APP_ROOT, 'public');
 
-const MESSAGES: Record<string, Record<string, { h1: string }>> = JSON.parse(
+const MESSAGES: Record<string, { h1: string }> = JSON.parse(
   fs.readFileSync(
     path.join(APP_ROOT, 'src/config/locale/messages/en/tools.json'),
     'utf8'
@@ -150,7 +151,7 @@ async function main() {
   const cards: CardSpec[] = [
     {
       file: 'index',
-      title: 'Free AI Image Upscaler Online',
+      title: hero.headline,
       sampleAfterSrc: '/samples/general-after.webp',
       meta: '320 × 240 → 1280 × 960 · Real-ESRGAN 4×',
     },
@@ -160,12 +161,14 @@ async function main() {
         file: page.slug,
         title: MESSAGES[page.slug].h1,
         sampleAfterSrc: sample.afterSrc,
-        meta: `${sample.beforeWidth} × ${sample.beforeHeight} → ${sample.afterWidth} × ${sample.afterHeight} · Real-ESRGAN 4×`,
+        meta: `${sample.beforeWidth} × ${sample.beforeHeight} → ${sample.afterWidth} × ${sample.afterHeight} · Real-ESRGAN ${sample.scale === '4k' ? '4K' : '4×'}`,
       };
     }),
   ];
 
+  const requested = process.argv.slice(2);
   for (const spec of cards) {
+    if (requested.length && !requested.includes(spec.file)) continue;
     renderCard(spec, tmpDir);
   }
 

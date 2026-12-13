@@ -38,7 +38,7 @@ export interface ToolPageDef {
   lastModified: string;
 }
 
-export const TOOL_PAGE_DATE = '2026-12-09';
+export const TOOL_PAGE_DATE = '2026-12-13';
 
 export const TOOL_PAGES: ToolPageDef[] = [
   {
@@ -56,7 +56,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
   },
   {
     slug: 'upscale-image-to-4k',
-    preset: { engine: 'ai', scale: '4k', format: 'png', quality: 0.92, mode: 'single', sampleId: 'scenery' },
+    preset: { engine: 'ai', scale: '4k', format: 'png', quality: 0.92, mode: 'single', sampleId: 'uhd' },
     shortName: '4K Image Upscaler',
     group: 'size',
     seoTitle: 'Upscale Image to 4K Online — Free AI',
@@ -121,7 +121,7 @@ export const TOOL_PAGES: ToolPageDef[] = [
   },
   {
     slug: 'upscale-png',
-    preset: { engine: 'ai', scale: '4x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'product' },
+    preset: { engine: 'ai', scale: '4x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'logo' },
     shortName: 'PNG Upscaler',
     group: 'type',
     seoTitle: 'PNG Upscaler — Transparency Preserved',

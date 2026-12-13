@@ -12,6 +12,7 @@ export interface BeforeAfterSliderProps {
   afterSrc: string;
   /** Width/height ratio of the compare canvas, e.g. 4/3. */
   ratio?: number;
+  lazy?: boolean;
   /** Alt text for both images. */
   alt?: string;
   beforeLabel?: string;
@@ -42,6 +43,7 @@ export function BeforeAfterSlider({
   beforeSrc,
   afterSrc,
   ratio = 4 / 3,
+  lazy = false,
   alt = '',
   beforeLabel = 'Before',
   afterLabel = 'After',
@@ -144,29 +146,36 @@ export function BeforeAfterSlider({
     <div
       ref={containerRef}
       className={cn(
-        'border-border/60 relative w-full select-none overflow-hidden rounded-xl border',
+        'border-border/60 focus-within:ring-primary relative w-full overflow-hidden rounded-xl border select-none focus-within:ring-2',
         isZoom ? 'cursor-grab active:cursor-grabbing' : 'cursor-ew-resize',
         className
       )}
-      style={{ aspectRatio: String(ratio), touchAction: 'none' }}
+      style={{
+        aspectRatio: String(ratio),
+        touchAction: isZoom ? 'none' : 'pan-y',
+      }}
       onPointerDown={isZoom ? onZoomPointerDown : onPointerDown}
       onPointerMove={isZoom ? onZoomPointerMove : onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      <div className="absolute inset-0" style={CHECKER_STYLE} aria-hidden="true" />
+      <div
+        className="absolute inset-0"
+        style={CHECKER_STYLE}
+        aria-hidden="true"
+      />
 
       {isZoom ? (
         <div className="absolute inset-0 grid grid-rows-2">
           <div className="relative">
             {zoomLayer(beforeSrc)}
-            <span className="bg-black/65 absolute top-2 left-2 rounded-md px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+            <span className="absolute top-2 left-2 rounded-md bg-black/65 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
               {beforeLabel}
             </span>
           </div>
           <div className="border-border/60 relative border-t">
             {zoomLayer(afterSrc)}
-            <span className="bg-black/65 absolute top-2 left-2 rounded-md px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+            <span className="absolute top-2 left-2 rounded-md bg-black/65 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
               {afterLabel}
             </span>
           </div>
@@ -176,6 +185,8 @@ export function BeforeAfterSlider({
           {/* After = base layer */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            loading={lazy ? 'lazy' : 'eager'}
+            style={{ clipPath: `inset(0 0 0 ${pos}%)` }}
             src={afterSrc}
             alt={alt}
             draggable={false}
@@ -184,6 +195,7 @@ export function BeforeAfterSlider({
           {/* Before = clipped overlay */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            loading={lazy ? 'lazy' : 'eager'}
             src={beforeSrc}
             alt=""
             aria-hidden="true"
@@ -193,16 +205,16 @@ export function BeforeAfterSlider({
           />
 
           {/* Floating labels */}
-          <span className="bg-black/65 pointer-events-none absolute top-2 left-2 rounded-md px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+          <span className="pointer-events-none absolute top-2 left-2 rounded-md bg-black/65 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
             {beforeLabel}
           </span>
-          <span className="bg-black/65 pointer-events-none absolute top-2 right-2 rounded-md px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+          <span className="pointer-events-none absolute top-2 right-2 rounded-md bg-black/65 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
             {afterLabel}
           </span>
 
           {/* Divider + handle */}
           <div
-            className="bg-white/95 pointer-events-none absolute top-0 bottom-0 w-0.5 shadow-md"
+            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white/95 shadow-md"
             style={{ left: `${pos}%` }}
             aria-hidden="true"
           />

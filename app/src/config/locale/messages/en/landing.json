@@ -7,48 +7,46 @@
     "cta": "Start Upscaling"
   },
   "hero": {
-    "headline": "AI Image Upscaler Online Free",
-    "subheadline": "Upscale photos up to 4× with Real-ESRGAN right in your browser. Free, private, no sign-up or watermarks — batch up to 10 images."
+    "title": "Free AI Image Upscaler – Enlarge Photos 2x & 4x Online",
+    "headline": "Free AI Image Upscaler",
+    "subheadline": "Enlarge photos 2× or 4×, or choose HD or 4K resolution. Download up to 10 images at once, with no sign-up or watermark."
   },
   "workbench": {
-    "samples_title": "See what the AI can do — drag the handle",
-    "sample_meta": "{beforeW}×{beforeH} → {afterW}×{afterH} · 4× · Real-ESRGAN v3",
+    "samples_title": "Drag to compare",
+    "sample_meta": "{beforeW}×{beforeH} → {afterW}×{afterH} · {scale}",
     "try_sample": "Try this sample",
-    "engine_label": "Engine Mode",
+    "engine_label": "Engine",
     "engine_ai_title": "AI Super-Resolution",
-    "engine_ai_desc": "Real-ESRGAN v3 · Local AI",
+    "engine_ai_desc": "Real-ESRGAN for photos",
     "engine_fast_title": "Fast Resample",
-    "engine_fast_desc": "Instant Lanczos · Best for Large & Batch",
-    "scale_label": "Scale",
+    "engine_fast_desc": "For logos and large files",
+    "scale_label": "Output size",
     "scale_2x": "2×",
     "scale_4x": "4×",
     "scale_hd": "HD",
     "scale_4k": "4K",
     "format_label": "Output Format",
     "quality_label": "Quality",
-    "mode_single": "Single",
-    "mode_batch": "Batch (≤10)",
-    "batch_free": "Free",
-    "upload_button": "Upload Image",
-    "upload_button_batch": "Select Images",
-    "upload_hint": "Drop files, browse, or paste (Ctrl/Cmd+V)",
-    "upload_formats": "JPG, PNG, WebP, BMP, GIF · Max 20 MB · 100% Local",
-    "trust_free": "100% Free",
-    "trust_no_watermark": "No Watermark",
-    "trust_local": "Runs Locally in Browser",
-    "ai_large_hint": "This image is larger than 2048px on its long edge. AI upscaling will take a while — Fast Resample is recommended for big photos.",
+    "mode_single": "Single image",
+    "mode_batch": "Batch · up to 10",
+    "upload_button": "Choose image",
+    "upload_button_batch": "Choose images",
+    "upload_hint": "Drag and drop or paste an image",
+    "upload_formats": "JPG, PNG, WebP, BMP, GIF · 20 MB per image",
+    "trust_local": "Images stay on your device",
+    "ai_large_hint": "AI can take longer above 2,048 px. Try Fast Resample for a quicker result.",
     "ai_large_switch": "Switch to Fast Resample",
-    "stage_loading_model": "Loading AI model (~2.4–4.6 MB, cached)…",
+    "stage_loading_model": "Loading the AI model…",
     "stage_decoding": "Decoding image…",
-    "stage_upscaling": "AI upscaling…",
+    "stage_upscaling": "Enlarging image…",
     "stage_upscaling_tile": "AI upscaling… tile {index}/{total}",
     "stage_resizing": "Resizing to target size…",
     "stage_encoding": "Encoding output…",
     "stage_done": "Done",
     "cancel": "Cancel",
     "download": "Download {format}",
-    "rerun": "Re-run with new settings",
-    "clear": "Clear / Back to samples",
+    "rerun": "Apply settings",
+    "clear": "Start over",
     "capped_edge": "Output capped at 8192px max edge for browser memory stability.",
     "capped_pixels": "Output capped at 33.5 megapixels for browser memory stability.",
     "already_target": "Your image already meets or exceeds the selected target size — it was enhanced without upscaling.",
@@ -62,152 +60,148 @@
     "batch_download_zip": "Download All (.zip)",
     "batch_remove": "Remove",
     "batch_preview": "Preview",
-    "batch_empty": "No images in the queue yet — add up to 10 to get started.",
     "status_pending": "Pending",
     "status_processing": "Processing",
     "status_done": "Done",
     "status_error": "Error",
-    "error_generic": "Something went wrong while processing this image. You can retry.",
+    "error_generic": "Couldn’t process this image. Try another file or switch to Fast Resample in Advanced settings.",
     "error_invalid": "{reason}. Please choose a supported file.",
-    "error_too_many": "You can process up to 10 images per batch.",
-    "retry": "Retry"
+    "error_too_many": "Some files were skipped. Choose up to 10 supported images, each under 20 MB.",
+    "retry": "Try again",
+    "sample_names": {
+      "general": "Architecture",
+      "portrait": "Portrait",
+      "product": "Product",
+      "scenery": "Landscape",
+      "artwork": "Art",
+      "text": "Text",
+      "logo": "Transparent logo",
+      "uhd": "4K landscape",
+      "jpeg": "JPEG"
+    },
+    "advanced": "Advanced settings",
+    "scale_hint": {
+      "2x": "Double each side",
+      "4x": "Quadruple each side",
+      "hd": "1,920 px long edge",
+      "4k": "3,840 px long edge"
+    },
+    "batch_hint": "Drop up to 10 images here",
+    "closed": "Close preview",
+    "loading_preview": "Processing your image",
+    "change_image": "Choose another image",
+    "batch_ready": "{count} ready",
+    "batch_failed": "Could not create the ZIP. Download the images individually.",
+    "sample_failed": "The example could not be loaded. Try another one."
   },
   "use_cases": {
-    "title": "What can AI upscaling fix?",
-    "description": "Four real situations where local Real-ESRGAN makes an obvious difference. Every comparison below was produced by the same engine you can run above.",
+    "title": "See what 4× upscaling changes",
+    "description": "Drag the divider across each photo to compare the original with the Real-ESRGAN result at the same display size.",
     "items": {
       "photos": {
         "sample": "general",
-        "title": "Fix pixelated, low-resolution photos",
-        "description": "Old web-sized images, thumbnails and compressed JPEGs regain clean edges and believable detail — no cloud upload required."
+        "title": "Architecture and landscapes",
+        "description": "Follow the roofline and the edges of the windows. AI smooths out the stair steps in the small original.",
+        "action": "Enlarge a photo to 4K"
       },
       "ecommerce": {
         "sample": "product",
-        "title": "Crisper product photos & logos",
-        "description": "Turn small catalog images into sharp listing-ready visuals. Fine textures like speaker mesh, leather and metal stay natural."
+        "title": "Product photography",
+        "description": "Check the fine texture against the original before publishing. Make sure the details still match the product.",
+        "action": "Upscale product photos"
       },
       "portraits": {
         "sample": "portrait",
-        "title": "Natural portrait & face clarity",
-        "description": "Faces, hair and clothing get a gentle, believable boost — the Real-ESRGAN general model avoids plastic skin artifacts."
+        "title": "Portraits",
+        "description": "Compare the hair and skin texture. If a face looks too smooth, start with 2× and compare it at the size you plan to use.",
+        "action": "Increase photo resolution"
       },
       "artwork": {
         "sample": "artwork",
-        "title": "Sharper artwork & illustrations",
-        "description": "Watercolors, anime stills and digital paintings keep their character while fine strokes and petal edges come forward."
+        "title": "Illustrations",
+        "description": "Look at the outlines and areas of flat color. Try Fast Resample if AI adds texture to a clean graphic.",
+        "action": "Enlarge an illustration"
       }
     }
   },
   "popular": {
-    "title": "Popular ways to use it",
-    "description": "One tool, many jobs — all free, all on your own device.",
-    "hint": "Each card opens a dedicated tool page preset for the job.",
+    "title": "What do you want to enlarge?",
+    "description": "Choose a task to open the upscaler with matching settings.",
     "items": {
-      "print": {
-        "title": "Print & Posters",
-        "description": "Push web images toward print resolution for home decor and posters."
+      "batch": {
+        "title": "A batch of photos",
+        "description": "Process up to 10 files and save one ZIP."
       },
-      "ecommerce": {
-        "title": "E-Commerce Listings",
-        "description": "Meet marketplace resolution minimums without re-shooting products."
+      "png": {
+        "title": "A transparent PNG",
+        "description": "Keep the background transparent."
       },
-      "art": {
-        "title": "Digital Art & Wallpapers",
-        "description": "Resize illustrations and anime stills for large screens."
+      "ai": {
+        "title": "AI-generated art",
+        "description": "Prepare larger artwork for print or screens."
       },
       "social": {
-        "title": "Social Media Posts",
-        "description": "Repost old content in higher quality without re-exporting."
+        "title": "A photo for HD",
+        "description": "Target a 1,920 px long edge without cropping."
       },
       "archives": {
-        "title": "Family Photo Archives",
-        "description": "Breathe new life into scanned prints and small digital copies."
+        "title": "A compressed JPEG",
+        "description": "Reduce visible blocks around edges."
       },
-      "screenshots": {
-        "title": "Screenshots & Typography",
-        "description": "Make small UI captures and document text readable again."
+      "anime": {
+        "title": "An anime wallpaper",
+        "description": "Enlarge linework and export a PNG."
       }
     }
   },
   "how_it_works": {
-    "title": "How it works",
-    "description": "From small and blurry to sharp and large in four steps.",
+    "title": "How to enlarge an image online",
+    "description": "Real-ESRGAN runs in your browser. Your photo stays on your device during processing and export.",
     "steps": {
       "one": {
-        "title": "Upload or paste",
-        "description": "Drop a file, browse, or paste from the clipboard (Ctrl/Cmd+V). JPG, PNG, WebP, BMP and GIF up to 20 MB each."
+        "title": "Pick an output size",
+        "description": "Start at 2× or choose a target size. Open Advanced settings for the engine and export format."
       },
       "two": {
-        "title": "Pick engine & scale",
-        "description": "Choose Real-ESRGAN AI for maximum quality or instant pica resampling, then set 2×, 4×, HD or 4K output."
+        "title": "Choose your image",
+        "description": "Select, drop or paste an image to start. For a batch, add up to 10 images and press Upscale All."
       },
       "three": {
-        "title": "Local processing",
-        "description": "Everything runs on your device via WebGPU (or WASM fallback). Your images never touch a server."
+        "title": "Check the details",
+        "description": "Drag the slider and zoom in on faces, lettering and fine edges. Apply new settings to compare another result."
       },
       "four": {
-        "title": "Compare & download",
-        "description": "Inspect the result with the split view and zoom loupe, then export PNG, JPG or WebP — batch results as a ZIP."
-      }
-    }
-  },
-  "why": {
-    "title": "Why choose this upscaler",
-    "description": "Honest capabilities, zero cost, full privacy.",
-    "items": {
-      "ai": {
-        "title": "Real-ESRGAN Local AI",
-        "description": "The genuine open-source Real-ESRGAN v3 neural network runs on your GPU via WebGPU — with automatic WASM fallback."
-      },
-      "privacy": {
-        "title": "100% On-Device Privacy",
-        "description": "Images are processed entirely in your browser and never uploaded to any server."
-      },
-      "batch": {
-        "title": "Free Batch + ZIP",
-        "description": "Queue up to 10 images per run and export everything as one ZIP archive — no VIP wall."
-      },
-      "free": {
-        "title": "No Sign-up, No Watermark",
-        "description": "No account, no credits, no queues and no stamped watermarks on your results."
-      },
-      "formats": {
-        "title": "PNG · JPG · WebP Export",
-        "description": "Pick the format and quality slider that fits your workflow, from lossless PNG to compact WebP."
-      },
-      "safe": {
-        "title": "Safe High-Res Output",
-        "description": "Outputs are capped at 8192px per edge and 33.5 MP total so your browser tab never crashes."
+        "title": "Download for free",
+        "description": "Save PNG, JPG or WebP, or get a ZIP for a batch. No credits, account or watermark."
       }
     }
   },
   "faq": {
-    "title": "Frequently asked questions",
-    "description": "Straight answers about capabilities, privacy and limits.",
+    "title": "Image upscaling FAQ",
     "items": {
       "free": {
-        "q": "Is it really free?",
-        "a": "Yes. Single and batch upscaling are completely free with no account and no credits. The site is supported by non-intrusive ads."
+        "q": "Can I upscale and download images for free?",
+        "a": "Yes. Single images and batches of up to 10 are free to process and download. There is no sign-up, credit balance or daily quota."
       },
       "privacy": {
-        "q": "Are my images uploaded to a server?",
-        "a": "No. Decoding, AI inference and encoding all happen inside your browser tab. Your images never leave your device."
+        "q": "Can I enlarge a photo without uploading it?",
+        "a": "Yes. Your browser downloads the AI model and processes the image locally. Neither your original nor the result is sent to our servers."
       },
       "difference": {
-        "q": "How is this different from just stretching an image?",
-        "a": "Simple stretching interpolates pixels. Real-ESRGAN is a neural network trained to reconstruct plausible detail — edges, textures and text come out noticeably cleaner."
+        "q": "How can I enlarge an image without losing quality?",
+        "a": "Use the largest original you have and choose PNG to avoid another round of lossy compression. Real-ESRGAN estimates missing detail in photos. For flat logos and text, try Fast Resample to resize the existing pixels without generating new details. Check small lettering before relying on it."
       },
       "max_size": {
         "q": "What is the maximum size?",
         "a": "Inputs can be up to 20 MB each. Outputs are capped at 8192px on the long edge and about 33.5 megapixels total to keep your browser stable."
       },
       "scale_choice": {
-        "q": "Should I choose 2× or 4×?",
-        "a": "Use 2× for a natural, modest boost and 4× when you need a lot more resolution. HD and 4K modes target an exact long-edge size instead."
+        "q": "Is 4× the same as 4K?",
+        "a": "No. A 1,280 × 720 photo becomes 5,120 × 2,880 at 4× and 3,840 × 2,160 at 4K. The 4K setting preserves the original aspect ratio."
       },
       "batch": {
-        "q": "How does batch mode work?",
-        "a": "Switch to the Batch tab, add up to 10 images, apply one setting to all of them, then download results individually or as a single ZIP."
+        "q": "Can I upscale multiple images at once?",
+        "a": "Select Batch, add up to 10 images and choose one set of settings. Each file keeps its own proportions. Download individual results or save all completed files in a ZIP."
       },
       "formats": {
         "q": "Which input formats are supported?",
@@ -218,19 +212,19 @@
         "a": "PNG is lossless and best for text and logos, JPG keeps files small for photos, and WebP offers the best size-to-quality balance for the web."
       },
       "mobile": {
-        "q": "Does it work on mobile browsers?",
-        "a": "Yes. Modern mobile browsers can run the model through the WASM fallback, though very large images are faster on desktop GPUs."
+        "q": "Why does the first image take longer on my phone?",
+        "a": "The first AI run loads the model and runtime. WebGPU can accelerate later runs on supported devices. On a slower device, try Fast Resample in Advanced settings."
       },
       "watermark": {
-        "q": "Will a watermark be added?",
-        "a": "Never. Your results are exactly what the engine produced — nothing is stamped on top."
+        "q": "Does the downloaded file have a watermark?",
+        "a": "No. Both individual downloads and ZIP exports are free of watermarks."
       }
     }
   },
   "cta": {
-    "title": "Ready to sharpen your images?",
-    "description": "Scroll back up, drop a file, and watch Real-ESRGAN work — all on your own device.",
-    "button": "Start Upscaling"
+    "title": "Try it with your own photo",
+    "description": "Start at 2× and check the details before downloading.",
+    "button": "Choose an image"
   },
   "footer": {
     "tagline": "Free AI image upscaling with Real-ESRGAN — processed locally in your browser, never uploaded.",
@@ -246,23 +240,41 @@
   },
   "pricing": {
     "title": "Free & Open Access",
-    "description": "ImageUpscaler is free to use — here is exactly what that includes today.",
+    "description": "Enlarge photos in your browser, compare the results and download full-size files. No sign-up, credits or subscription.",
     "included_title": "What's included, free forever",
     "included_items": {
       "single": "Unlimited single-image upscaling — 2×, 4×, HD 1080p and 4K UHD modes",
       "batch": "Batch queues of up to 10 images with one-tap ZIP export",
-      "engines": "Both engines at full quality: Real-ESRGAN v3 AI and instant pica Lanczos resampling",
+      "engines": "Real-ESRGAN AI and Fast Resample with pica",
       "formats": "PNG, JPG and WebP export with a quality slider from 70% to 100%",
       "privacy": "100% local processing — images never leave your browser",
       "limits": "Inputs up to 20 MB per file; outputs safely capped at 8192px / 33.5 MP"
     },
     "ads_title": "How this stays free",
-    "ads_description": "Running the site costs money even though the computing happens on your device. We keep it open by showing a small amount of consent-gated, non-intrusive advertising. No paywalls, no accounts, no upsells — if ads ever get in the way of the tool itself, that's a bug and we want to hear about it.",
+    "ads_description": "Your device does the processing. Ads may help cover hosting costs, subject to your consent settings. You can download the same full-resolution result whether you accept or decline optional cookies.",
     "back_to_tool": "Open the Upscaler"
   },
   "not_found": {
     "title": "404",
     "message": "The page you're looking for doesn't exist or has moved.",
     "back_home": "Back to the upscaler"
+  },
+  "output_guide": {
+    "title": "Should I choose 2×, 4×, HD or 4K?",
+    "description": "2× and 4× multiply both dimensions. HD and 4K target the long edge and keep the original proportions.",
+    "heading": "Example for an 800 × 600 photo",
+    "labels": [
+      "Size",
+      "Output in pixels",
+      "Best for"
+    ],
+    "uses": [
+      "A larger web photo",
+      "A small original for print",
+      "A slide or HD display",
+      "A high-resolution display"
+    ],
+    "note": "HD and 4K leave larger originals at their current size, subject to the 8,192 px and 33.5 MP safety limits.",
+    "more": "Compare resolution options"
   }
 }

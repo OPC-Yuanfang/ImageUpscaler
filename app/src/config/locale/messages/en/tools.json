@@ -43,13 +43,13 @@
       {
         "heading": "When HD is enough — and when to go 4K",
         "body": [
-          "For web use, HD covers most jobs. Website banners, slide decks, social covers and blog images are all displayed at or below 1920 pixels, so converting beyond HD only makes files heavier. [Upscaling to 4K](/upscale-image-to-4k) pays off when the image is destined for a 4K display background, a large TV slideshow, or cropping — extra resolution gives you room to cut into the picture later without softening it."
+          "A 1920-pixel long edge works well for a slide deck or a photo displayed at 1080p. [Upscaling to 4K](/upscale-image-to-4k) gives you extra pixels for a 4K display or for cropping. Compare the exported file sizes when preparing a web page."
         ]
       },
       {
         "heading": "What happens if your photo is already HD or larger",
         "body": [
-          "This is the honest part most converters skip. If the long edge of your photo already measures 1920 pixels or more, the HD mode does not resize it. The page keeps the original dimensions and runs the AI enhancement pass only, cleaning edges and texture at the size you already have. The result note under the comparison view will tell you when this has happened.",
+          "This is the honest part most converters skip. If the long edge already reaches 1920 pixels, HD mode keeps your dimensions within the output limits of 8192 pixels per side and 33.5 megapixels. The AI can still enhance edges and texture. Check the dimensions shown below the comparison before downloading.",
           "To make an already-large photo bigger, switch the scale control to 4K UHD or one of the multiplier modes instead."
         ]
       },
@@ -68,23 +68,23 @@
     ],
     "stepsTitle": "Converting a photo to HD in three steps",
     "steps": [
-      "Drop your photo into the workbench above, or paste it from the clipboard with Ctrl/Cmd+V. JPG, PNG, WebP, BMP and GIF files up to 20 MB are accepted.",
-      "Check the preset — HD 1080p output with PNG export is already selected for you. The before/after preview uses a real sample so you can drag the handle and judge the effect first.",
-      "Run the conversion, compare the split view, then download the PNG. Nothing was uploaded in the first place, so there is nothing to delete later."
+      "Keep HD for a 1920-pixel long edge. Open Advanced settings to change PNG export to JPG or WebP.",
+      "Click “Choose image”, drop in a photo or paste it with Ctrl+V or Command+V. Single images start processing automatically.",
+      "Compare the edges in the split view and check the output dimensions. Download the converted image."
     ],
     "faqTitle": "HD photo converter questions",
     "faq": [
       {
         "q": "What does the HD conversion actually do to my photo?",
-        "a": "It loads the Real-ESRGAN neural network into your browser, reconstructs cleaner detail in the image, and resizes the long edge to 1920 pixels so the result meets the standard HD (1080p) definition. Your aspect ratio is preserved."
+        "a": "Real-ESRGAN estimates finer detail in the photo. HD mode enlarges a smaller original to a 1920-pixel long edge and preserves its aspect ratio. A landscape 16:9 photo reaches 1920 × 1080."
       },
       {
         "q": "What happens if my photo is already HD or bigger?",
-        "a": "Nothing gets resized. The page detects that the long edge is at or beyond 1920 pixels, keeps the original dimensions, and applies the AI enhancement only. The note below the comparison view confirms when this occurs."
+        "a": "HD mode keeps the original size if the image already reaches 1920 pixels on its longest side and fits the output limits. The AI still processes the photo. Check the size shown with the result."
       },
       {
         "q": "Will the file format change?",
-        "a": "Only if you want it to. This page presets PNG export, which is lossless and matches the input quality of most photos. You can switch the output to JPG or WebP and set a quality level before running the conversion."
+        "a": "This tool saves a PNG by default, even for JPG inputs. Choose JPG or WebP before processing to save in either of those formats and set the export quality."
       },
       {
         "q": "Why does the converted photo look sharper than the original?",
@@ -109,8 +109,8 @@
       {
         "heading": "What 4K means on this page",
         "body": [
-          "4K UHD is a long edge of 3840 pixels. On a 16:9 screen that is 3840 × 2160, but your photo does not have to be 16:9 — the mode scales whatever aspect ratio you give it until the long side reaches 3840 pixels, and a portrait photo lands at 2160 × 3840.",
-          "It is worth knowing that 4K UHD and the 4× multiplier are different settings. The multiplier ignores screen sizes and simply quadruples your input; the 4K mode measures the long edge and computes the exact factor needed to land at 3840."
+          "4K UHD is 3840 × 2160 pixels on a 16:9 screen. This tool enlarges smaller photos to 3840 pixels on the long edge while preserving the aspect ratio. A 4:3 photo becomes 3840 × 2880 without cropping.",
+          "Choose 4× to multiply both dimensions by four. Choose 4K to target a display size. If the original already has a 3840-pixel long edge or more, 4K keeps its dimensions within the output limits."
         ]
       },
       {
@@ -145,7 +145,7 @@
             ]
           ]
         },
-        "after": "Small inputs travel furthest, and the AI reconstructs the most detail in that first jump. A 640-pixel-wide image pushed to 6× looks dramatically better than a plain resize, but it is still a reconstruction — the closer the input already is to 3840 pixels, the less guesswork is involved."
+        "after": "The AI model reconstructs at 4×, then the tool resizes that result to the target dimensions. A 640 × 360 input needs 6× overall. The extra resize adds pixels but cannot recover missing detail."
       },
       {
         "heading": "Choosing an export format for 4K files",
@@ -169,19 +169,19 @@
     ],
     "stepsTitle": "How to make an image 4K in three steps",
     "steps": [
-      "Upload, drag in, or paste your image above. Files up to 20 MB are processed on your device — nothing is sent to a server.",
-      "The 4K UHD preset with PNG export is already active. Drag the comparison handle on the sample to see how the engine handles a small input first.",
-      "Run it, check the split view at 2× or 4× zoom, and download. Switch the format to JPG or WebP first if file size matters more than lossless quality."
+      "Drag the handle over the 320 × 240 sample photo. The 4K result measures 3840 × 2880 pixels and keeps the original 4:3 proportions.",
+      "Keep the 4K setting. Open Advanced settings for a smaller JPG or WebP file, or stay with PNG for lossless export.",
+      "Click “Choose image” or drop in a photo. Once it finishes, inspect fine details in the split view and download the result."
     ],
     "faqTitle": "4K upscaling questions",
     "faq": [
       {
         "q": "Can any aspect ratio be converted to 4K?",
-        "a": "Yes. The mode targets a 3840-pixel long edge and scales both sides proportionally, so panoramic, square and portrait images all work. A portrait photo comes out 2160 × 3840; a square one lands at 3840 × 3840."
+        "a": "Yes. The 4K preset preserves the proportions of the original. A 9:16 portrait below the target size becomes 2160 × 3840. A square image below the target becomes 3840 × 3840."
       },
       {
         "q": "Is 4K the same as 4×?",
-        "a": "No. 4× multiplies your input's dimensions by four whatever they are, while the 4K UHD mode measures the long edge and scales to exactly 3840 pixels. For a 960-pixel-wide image they happen to agree; for any other size they diverge."
+        "a": "No. For a 1280 × 720 photo, 4× produces 5120 × 2880 while 4K produces 3840 × 2160. Both settings respect the maximum output dimensions and pixel count."
       },
       {
         "q": "Does it add real detail to the image?",
@@ -197,7 +197,7 @@
       },
       {
         "q": "Do I need a powerful GPU for 4K output?",
-        "a": "No. With WebGPU available the AI runs on your GPU and a 4K conversion typically finishes in seconds; without it the engine falls back to WASM on the CPU, which also works but takes noticeably longer on big inputs. Either way the image stays in your browser."
+        "a": "No. The AI can use the CPU through WebAssembly if your browser lacks WebGPU. Large images need more memory and may take longer, especially on a phone."
       }
     ],
     "relatedTitle": "Keep exploring the upscaler",
@@ -252,7 +252,7 @@
         "heading": "How the AI adds pixels",
         "body": [
           "Classical resizing invents every new pixel by averaging its neighbors — that is why stretched images look soft. Real-ESRGAN is a neural network trained on pairs of small and large photos, so when it doubles an image it also rebuilds edges, textures and line work the way it learned real photos look at full size. This page runs the official realesr-general-x4v3 weights, and [the Real-ESRGAN page](/real-esrgan-online) documents the exact model, version and license.",
-          "The result is a reconstruction: honest about being an interpretation, and usually dramatically better looking than interpolation."
+          "For an honest comparison, view the AI result and a resampled version at the same size. Check any detail that must stay exact, especially lettering and logos."
         ]
       },
       {
@@ -265,15 +265,15 @@
       {
         "heading": "Why this runs in a browser tab",
         "body": [
-          "The model is a 2.3 MB download that your browser caches once, then every conversion runs on your own hardware through WebGPU or WASM. No queue, no account, no upload of your photos, and no limit on how many images you process. Large photos — a long edge over roughly 2048 pixels — make the AI slow; the Fast Resample engine in the same workbench finishes those in moments."
+          "The browser downloads the AI model for your device, then processes the image locally. WebGPU uses a half-precision model, while WebAssembly runs the full-precision version on your CPU. See the [Real-ESRGAN guide](/real-esrgan-online) for file sizes and checksums. For large originals, try Fast Resample to reduce processing time."
         ]
       }
     ],
     "stepsTitle": "Three steps to a higher resolution",
     "steps": [
-      "Add your image to the workbench above — drag it in, browse for it, or paste from the clipboard.",
-      "Keep the preset 2× for a careful bump, or switch to 4×, HD or 4K depending on the table above. The before/after sample shows the effect at 4× on a real photo.",
-      "Run the conversion and compare with the split view, then download in PNG, JPG or WebP. Everything happened in your browser, so the original file never left your device."
+      "Choose 2× for a moderate enlargement, 4× for a larger one, or HD or 4K for a target long edge. The sample shows a 4× enlargement.",
+      "Click “Choose image”, drop a file or paste from your clipboard. The browser starts processing your image.",
+      "Check the dimensions and compare the edges with the original before downloading. For another format, open Advanced settings."
     ],
     "faqTitle": "Resolution questions, answered",
     "faq": [
@@ -299,7 +299,7 @@
       },
       {
         "q": "Why does it run in the browser instead of on a server?",
-        "a": "Because it can, and because it is better for you. A 2.3 MB neural network loads once into your browser and then executes on your own GPU or CPU, so photos are never uploaded, conversions are not queued behind other users, and it costs nothing to scale."
+        "a": "Local processing keeps private photos on your device and lets you work without waiting in a server queue. The time it takes depends on your hardware and image size."
       }
     ],
     "relatedTitle": "Related resolution tools",
@@ -319,8 +319,8 @@
       {
         "heading": "AI or Fast Resample for a batch?",
         "body": [
-          "The two engines trade speed for reconstruction. Real-ESRGAN rebuilds believable detail and is worth its runtime for small, important images; Fast Resample (Lanczos via pica) finishes almost instantly and is the better pick when the images are already large or the batch is long.",
-          "A rough expectation on typical hardware: ten small images at 4× take a few seconds apiece with the AI on WebGPU, longer on WASM. If any image in the queue has a long edge over about 2048 pixels, the AI slows down sharply — that is the moment to switch the whole batch to Fast Resample."
+          "Try Real-ESRGAN on small, compressed photos when you want the AI to reconstruct detail. Choose Fast Resample for large originals, logos or a quick change of dimensions.",
+          "Test one image before starting the full queue. Check the smallest text and the finest edges in the split view, then use the settings you preferred for the batch. If you need different settings for illustrations and photos, process them in separate groups."
         ]
       },
       {
@@ -360,20 +360,20 @@
             ]
           ]
         },
-        "after": "More than ten images? Run the queue again — batches are unlimited because there is no server cost to meter. Splitting a large folder into runs of ten takes minutes."
+        "after": "More than ten images? Download your results, clear the queue and add the next ten. You can repeat this as often as you need."
       },
       {
         "heading": "Why batch processing is free here",
         "body": [
-          "Cloud upscalers charge for batch because every image burns their GPU time. Here the computing happens on your machine, so a batch costs the site nothing — the same reason your photos never leave the browser. Ten at a time, no watermark, no sign-up, no per-day quota."
+          "Your browser processes the images one at a time with your own hardware. You can export single images or the whole batch without a subscription, watermark or daily quota."
         ]
       }
     ],
     "stepsTitle": "Upscaling a batch of images",
     "steps": [
       "The page opens with the Batch tab active — add up to ten images by drag-and-drop or the file browser.",
-      "Pick the engine, scale and output format once for the whole queue. AI Super-Resolution reconstructs the most detail; Fast Resample is near-instant for already-large files.",
-      "Start the run, watch per-image progress, then grab the results as one ZIP or save rows individually. Clear the queue and start the next ten whenever you like."
+      "Choose a scale for the entire queue. In Advanced settings, select an export format and either AI for reconstruction or Fast Resample for a quicker resize.",
+      "Click Upscale All and check the status of each image. Use Download All (.zip) or save individual results, then clear the queue to start another batch."
     ],
     "faqTitle": "Batch upscaler questions",
     "faq": [
@@ -387,7 +387,7 @@
       },
       {
         "q": "Do all images in a batch need the same size?",
-        "a": "No. Each image is scaled from its own dimensions using the shared setting, so mixed sizes in one queue are normal. A 600 × 400 thumbnail and a 2400 × 1600 photo both take the same 4× and land at very different output sizes."
+        "a": "No. At 4×, a 600 × 400 thumbnail becomes 2400 × 1600 and a 1200 × 800 photo becomes 4800 × 3200. Larger images may hit the output limits, which apply separately to each file."
       },
       {
         "q": "Can I mix JPG and PNG files in one batch?",
@@ -407,53 +407,75 @@
   },
   "real-esrgan-online": {
     "h1": "Real-ESRGAN Online — Free, In-Browser, No Upload",
-    "intro": "The genuine Real-ESRGAN model runs on this page — in your browser, on your hardware, with the weights and license documented below.",
+    "intro": "Run Real-ESRGAN in your browser with no image upload. Compare the result with your original and download it for free.",
     "sections": [
       {
         "heading": "The model: realesr-general-x4v3",
         "body": [
           "Real-ESRGAN is a blind super-resolution network published by Xintao Wang and colleagues at ICCVW 2021, trained on pure synthetic degradations so that real-world compressed photos become its input distribution. The project lives at [github.com/xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) under the BSD-3-Clause license.",
-          "This site runs the official realesr-general-x4v3 weights — the compact general-purpose model from the v0.2.5.0 release. It is an SRVGGNetCompact architecture with roughly 1.2 million parameters, and the ONNX export served to your browser carries the SHA-256 fingerprint 8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292, so the weights can be verified against the official release."
-        ]
+          "ImageUpscaler uses ONNX exports of realesr-general-x4v3, the compact general-purpose model from the v0.2.5.0 release. The file your browser loads depends on the available hardware. To verify the download, compare its SHA-256 digest with the matching row below."
+        ],
+        "table": {
+          "headers": [
+            "Engine",
+            "ONNX file",
+            "Size",
+            "SHA-256"
+          ],
+          "rows": [
+            [
+              "WebGPU · FP16",
+              "model_fp16.onnx",
+              "2.33 MiB",
+              "19e86172c2f4345a40ac5b3467bcaa6702623d24f3defdf9feceb7a070f28288"
+            ],
+            [
+              "WASM · FP32",
+              "model.onnx",
+              "4.64 MiB",
+              "7b10e80021ec3e0ff35017ae5022791879d93a799b2e201e1010a37510202266"
+            ]
+          ]
+        }
       },
       {
         "heading": "How a neural network fits in a browser tab",
         "body": [
-          "The weights ship as a 2.3 MB FP16 ONNX file that your browser downloads once and caches. Execution uses onnxruntime-web 1.31.1 (MIT license): WebGPU first, so the network runs on your GPU where the browser supports it, with an automatic WASM fallback on the CPU when it does not.",
-          "Large images are processed in overlapping tiles so memory stays flat no matter the input, and the results are stitched back without visible seams."
+          "The browser loads ONNX Runtime Web and the model when you first use AI. It tries WebGPU on compatible devices and falls back to WebAssembly (WASM) on the CPU if WebGPU is unavailable or fails to initialize. Model files and runtime files download to your device. Your photos stay in the browser.",
+          "The model works on overlapping tiles to reduce memory use during each pass. The browser still needs room for the original and the enlarged image. If a large file stalls, try Fast Resample or use a smaller original."
         ]
       },
       {
         "heading": "Why outputs differ from RealESRGAN_x4plus",
         "body": [
-          "The desktop release's best-known model, RealESRGAN_x4plus, is a much larger RRDBNet trained the same way. realesr-general-x4v3 is deliberately smaller — about 1.2 million parameters against roughly 17 million — so it can execute tile-by-tile inside a browser's memory budget in useful time. Outputs on the same input differ in flavor, not in honesty: the compact model cleans compression and edges with slightly less aggressive texture generation."
+          "The desktop RealESRGAN_x4plus model uses a larger RRDBNet architecture. This browser tool uses the smaller SRVGGNetCompact model. The two can render edges, skin and fine textures differently. Compare the same crop at the same output size when choosing a model."
         ]
       },
       {
         "heading": "License and provenance",
         "body": [
-          "Both the model weights (BSD-3-Clause) and the runtime (onnxruntime-web, MIT) are open source, and this page runs them client-side, so nothing about the processing requires trusting a server. Fast Resample, the second engine in the workbench, is classical Lanczos resampling via pica 10.0.3 (MIT) for the cases where a neural network is overkill.",
+          "The [Real-ESRGAN project](https://github.com/xinntao/Real-ESRGAN) uses the BSD-3-Clause license. ONNX Runtime Web and pica use the MIT license. The Fast Resample option uses pica to resize and sharpen the picture without running the neural network.",
           "The sample comparison above was produced by running these exact weights on a 320 × 240 photograph — what you see is what this deployment produces."
         ]
       },
       {
         "heading": "What the general model is and is not good at",
         "body": [
-          "realesr-general-x4v3 is a generalist: photos, screenshots, artwork and compressed web images all improve. Specialized content still has better options — flat-color anime and line art gain more from a dedicated model, and the honest current state is documented on the [anime upscaler](/anime-image-upscaler) page. For icons and logos with large flat areas, Fast Resample often looks cleaner than any reconstruction; the [PNG upscaler](/upscale-png) page covers that trade-off."
+          "Try the general model on compressed photos, screenshots or detailed artwork. Compare fine text and facial features with your original because AI can invent details. For an honest look at its limits on flat colors and line art, see the [anime upscaler](/anime-image-upscaler). For icons and logos, compare both engines on the [PNG upscaler](/upscale-png)."
         ]
       }
     ],
     "stepsTitle": "Running Real-ESRGAN on this page",
     "steps": [
-      "Drop an image above — the first run downloads the 2.3 MB model into your browser cache, and every run after that starts instantly.",
-      "The AI engine with 4× scale and PNG export is pre-selected. Drag the sample comparison handle to inspect the actual output of these weights before using your own file.",
-      "Run the upscale, zoom into the result with the 2× and 4× loupe, and download — the computation never left this browser tab."
+      "Drag the handle across the sample to inspect edges and textures. The preset uses AI, 4× enlargement and PNG export.",
+      "Choose a photo. The first run loads the model and runtime, so it can take longer than later runs.",
+      "Compare the enlarged image with the original in the split view. Check the fine details, then download your file."
     ],
     "faqTitle": "Real-ESRGAN on this site — questions",
     "faq": [
       {
         "q": "Is this the real Real-ESRGAN model?",
-        "a": "Yes. The page executes the official realesr-general-x4v3 ONNX weights from the Real-ESRGAN v0.2.5.0 release, fingerprinted by SHA-256 as 8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292, in your browser via onnxruntime-web."
+        "a": "Yes. Your browser executes realesr-general-x4v3 with ONNX Runtime Web. The table above lists the file names and SHA-256 digests for the two ONNX exports."
       },
       {
         "q": "Which model variant do you use?",
@@ -461,15 +483,15 @@
       },
       {
         "q": "Do I need to install anything?",
-        "a": "No. The model and runtime load into the browser tab automatically; the first conversion fetches a 2.3 MB file that is then cached. There is nothing to download, install or configure, and it works in any modern browser."
+        "a": "No installation is required. Open the page in a browser that supports WebGPU or WebAssembly. You need a connection to load the runtime and model the first time."
       },
       {
         "q": "Why is my output different from the RealESRGAN_x4plus desktop model?",
-        "a": "Different weights, by design. x4plus is a network roughly fourteen times larger that cannot fit this page's browser-memory budget with usable speed. The compact v3 model produces the same kind of cleanup — restored edges, suppressed compression noise — with more conservative texture generation."
+        "a": "The two networks use different weights. Match the model, input image, output size and export format when comparing this browser result with a desktop run."
       },
       {
         "q": "What if my browser has no WebGPU?",
-        "a": "The engine detects it and falls back to the WASM execution provider on the CPU. Conversions still run and finish, just slower — most noticeable on images whose long edge exceeds roughly 2048 pixels. Switching those to Fast Resample keeps things quick."
+        "a": "The CPU can run the FP32 model through WebAssembly. Processing may take longer, especially with large files. Fast Resample is available if you need a quick resize."
       },
       {
         "q": "Are the model and runtime open source?",
@@ -494,13 +516,13 @@
         "heading": "How the cleanup actually works",
         "body": [
           "There is no separate artifact-removal filter here — the Real-ESRGAN network was trained on synthetic degradations that include heavy JPEG compression, so de-blocking happens as a side effect of reconstruction. The engine reads the damaged image, rebuilds edges and flat regions the way it believes the undamaged original looked, and outputs freshly computed pixels instead of compressed ones.",
-          "This is reconstruction, not recovery: ringing halos and block seams disappear because plausible detail replaces them."
+          "Treat the new texture as an estimate. Check details such as text and faces against your original, especially on heavily compressed pictures."
         ]
       },
       {
         "heading": "Same size or bigger — your choice",
         "body": [
-          "This page presets 2× so a small compressed image comes back both cleaner and larger. If your photo is already 1920 pixels or more on the long edge and you only want the artifacts gone, switch the scale to HD: the mode keeps the exact original dimensions and runs the enhancement pass alone, so the file ends the same size it started, just cleaner."
+          "This page starts at 2×. To clean up a larger photo at its current size, choose HD when the long edge already measures at least 1920 pixels. The usual output limits of 8192 pixels per side and 33.5 megapixels still apply."
         ]
       },
       {
@@ -535,38 +557,38 @@
       {
         "heading": "Export settings that avoid new artifacts",
         "body": [
-          "The workbench exports PNG by default on this page, which is lossless — the cleanup cannot be re-compressed away. If you need a smaller file, JPG at quality 92 re-introduces only mild compression, far gentler than what messaging apps apply. WebP at high quality is the compact middle ground.",
-          "Severely destroyed images have a floor: when the 8 × 8 grid has eaten fine texture entirely, the network rebuilds plausible surfaces but cannot invent your photo's real detail back. That limit is physics, not marketing. For screenshots full of text, the 2× preset on the [resolution page](/increase-image-resolution) keeps letters crisp."
+          "This page starts with JPG at quality 92 for a smaller download. Every JPG export adds lossy compression. Choose PNG in Advanced settings to avoid another lossy save, particularly for screenshots or graphics with fine edges.",
+          "For text-heavy screenshots, try the [resolution tool](/increase-image-resolution) with its 2× PNG preset. Compare the characters carefully because AI can change the shapes of small letters."
         ]
       }
     ],
     "stepsTitle": "Cleaning a compressed JPG in three steps",
     "steps": [
-      "Add the damaged image above — drag it in, browse, or paste it. It is processed locally; the file is never uploaded anywhere.",
-      "Keep the preset (AI engine, 2×, PNG export), or switch the scale to HD if the picture is already large and you want same-size cleanup. The preset sample shows a low-quality JPEG being rebuilt.",
-      "Run it and inspect the split view around edges and flat areas, then download. Export PNG, or JPG at quality 92 if size forces the choice."
+      "Inspect the compressed sample. Keep AI at 2× and JPG quality 92, or select PNG in Advanced settings to avoid further JPEG compression.",
+      "Drop the damaged image into the tool or paste it from your clipboard. The browser starts processing it on your device.",
+      "Compare flat areas and the outlines of objects. Check for remaining blocks or halos before saving the result."
     ],
     "faqTitle": "JPEG artifact questions",
     "faq": [
       {
         "q": "Can you remove artifacts without upscaling?",
-        "a": "Yes. Switch the scale mode to HD: any image whose long edge is already 1920 pixels or more keeps its exact dimensions and receives only the reconstruction pass. The note under the comparison view confirms when that happens."
+        "a": "Yes, for larger inputs. Choose HD if your photo already measures at least 1920 pixels on its longest side and fits within the output limits. For smaller images, HD increases the size."
       },
       {
         "q": "If I save the result as JPG again, will new artifacts appear?",
-        "a": "Any lossy JPEG save adds some compression. At quality 92 the new damage is mild and rarely visible; at messaging-app qualities the 8 × 8 blocks return quickly. Export PNG when you can — it is lossless, and this page presets it for exactly that reason."
+        "a": "Every JPG export compresses the image again. Quality 92 usually limits visible changes. For lossless output, select PNG in Advanced settings before processing."
       },
       {
         "q": "Can heavily compressed images be fixed?",
-        "a": "Usually yes, with honest limits. Block seams, ringing and banding fade dramatically even on bad files, but detail that compression erased completely is rebuilt plausibly rather than recovered. The result of a severely destroyed image looks clean and slightly softer than an original-quality photo would."
+        "a": "There are honest limits to what the AI can fix. It can soften block boundaries and halos, but any fine texture lost in compression has to be estimated. Check the result against the original at the same size."
       },
       {
         "q": "Do screenshots work too?",
-        "a": "Yes. Screenshots of compressed images, chat attachments and old forum photos are common inputs here. The engine cleans the JPEG damage while keeping text legible; for pure UI screenshots with small lettering, a 2× pass is usually enough."
+        "a": "Yes. Check the letter shapes at 2× zoom. Try Fast Resample in Advanced settings if the AI changes a character or makes flat colors look uneven."
       },
       {
         "q": "Are my photos uploaded anywhere?",
-        "a": "No. Decoding, reconstruction and encoding all happen inside this browser tab. Nothing is sent to a server, there is no history, and closing the tab leaves nothing behind."
+        "a": "No. Your browser decodes the original, runs the model and creates the new file on your device. The tool does not upload either image."
       },
       {
         "q": "What about HEIC files from my phone?",
@@ -578,7 +600,7 @@
   },
   "upscale-png": {
     "h1": "PNG Image Upscaler — Transparent Backgrounds Preserved",
-    "intro": "Enlarge PNG images with the transparent areas intact — alpha handled separately, no black or white halos, all inside your browser.",
+    "intro": "Enlarge a transparent PNG in your browser and download it with the background still transparent. Check soft edges and shadows in the preview.",
     "sections": [
       {
         "heading": "How transparency survives the upscale",
@@ -623,14 +645,14 @@
       {
         "heading": "Icons and logos: when Fast Resample beats the AI",
         "body": [
-          "Real-ESRGAN was trained on photographs. On images built from large flat color fields — icons, logos, flat illustrations — the network sometimes invents subtle texture where the original had clean, uniform color. If your PNG is that kind of graphic, try Fast Resample first: pixel-perfect Lanczos rescaling keeps flat areas flat and hard edges hard, which is usually exactly the look a logo needs.",
-          "Photographic PNGs, detailed artwork and images with gradients are where the AI clearly wins. The comparison takes seconds either way, so checking both on your own file costs almost nothing."
+          "Try Fast Resample first for flat colors, logos and icons. It resizes and sharpens the existing image. Real-ESRGAN may introduce texture in solid areas or change the shape of small letters.",
+          "For a photo with a transparent cutout, try AI and check the hair, shadows and outline against the checkerboard. Compare both engines at the same scale before downloading."
         ]
       },
       {
         "heading": "Why enlarged PNGs get big, and what to do about it",
         "body": [
-          "PNG stores every pixel losslessly, and 4× more pixels means roughly 4× or more data. A 400 × 400 logo can become a multi-megabyte file at 1600 × 1600 — that is the price of losslessness, not a malfunction.",
+          "A 4× enlargement multiplies each side by four, giving you 16 times as many pixels. A 400 × 400 logo becomes 1600 × 1600. PNG file size depends on how well the colors, edges and textures compress.",
           "Where the file is headed for the web, WebP with transparency at a high quality setting usually cuts the size dramatically with no visible cost. Where you need pixel-exact archives or further editing, stay with PNG and accept the weight. For plain photos with no transparency, [JPG on the product-photo page](/upscale-product-photos) is the lighter route."
         ]
       },
@@ -643,9 +665,9 @@
     ],
     "stepsTitle": "Upscaling a PNG in three steps",
     "steps": [
-      "Drop the PNG above or paste it from the clipboard. The preset is AI 4× with PNG export, so transparency is preserved by default.",
-      "For flat-color logos and icons, try switching to Fast Resample and compare — flat fields stay perfectly clean. The sample preview shows the AI path on a photograph first.",
-      "Download the enlarged PNG, or pick WebP to keep transparency at a fraction of the file size. JPG appears only if you deliberately flatten."
+      "Inspect the transparent logo in the sample. It grows from 160 × 120 to 640 × 480 pixels. Check the edges against the checkerboard.",
+      "Keep 4× and PNG selected, then click “Choose image” or paste your PNG. For flat-color graphics, you can also try Fast Resample in Advanced settings.",
+      "Download as PNG or WebP to keep transparency. Selecting JPG will put a white background behind the image."
     ],
     "faqTitle": "PNG upscaler questions",
     "faq": [
@@ -659,11 +681,11 @@
       },
       {
         "q": "Why is the upscaled PNG so large?",
-        "a": "PNG is lossless and the file holds every one of the new pixels. Four times the resolution typically means four or more times the data. Choose WebP output for web delivery if the size hurts — it preserves transparency at a fraction of the weight."
+        "a": "PNG stores the enlarged picture without lossy compression. At 4×, a 500 × 500 image grows from 250,000 to 4 million pixels. The download size varies with the image. Try WebP to reduce file size while retaining transparency."
       },
       {
         "q": "Is this suitable for logos and icons?",
-        "a": "For scaling them up, yes — but try the Fast Resample engine first. The AI was trained on photographs and can fabricate faint texture inside flat color areas; Lanczos resampling keeps those areas perfectly uniform and edges crisp, which is usually what a logo wants."
+        "a": "Yes. Fast Resample is a useful starting point for a logo with solid colors. Inspect fine outlines and small letters before using the file."
       },
       {
         "q": "Does it support APNG animated images?",
@@ -685,7 +707,7 @@
         "heading": "Why generators hand you small images",
         "body": [
           "Diffusion models generate at their training resolution, which for most consumer tools lands somewhere around 1000 pixels on the long side — exact defaults change with every model release, so treat that as an order of magnitude rather than a spec. It looks fine on a phone screen and soft on a 4K monitor, a wallpaper, or a print.",
-          "The table below shows how far a typical generation travels to reach 4K. The bigger the factor, the more reconstruction the engine does — and the first upsizing pass is always the one worth doing carefully, from the original file."
+          "The table below shows the overall scale needed to reach a 3840-pixel long edge. The AI works at 4× and the browser resizes the result to the requested size. Start with the original generation to avoid repeated compression."
         ]
       },
       {
@@ -733,15 +755,15 @@
       {
         "heading": "Privacy for unreleased work",
         "body": [
-          "Generated art often precedes a commercial release, and cloud upscalers mean uploading it somewhere first. Here the image is decoded, enlarged and re-encoded inside this browser tab — nothing is transmitted, stored or logged. The 4K export in PNG is lossless; JPG at quality 92 and WebP are there when file size matters more."
+          "The browser processes your artwork locally, which keeps unreleased covers and client drafts on your device. PNG preserves the exported pixels losslessly. Choose JPG or WebP in Advanced settings for a smaller file."
         ]
       }
     ],
     "stepsTitle": "Upscaling AI art to 4K",
     "steps": [
-      "Save the original output from your generator — not an already-upscaled copy — and drop it into the workbench above.",
-      "4K UHD with PNG export is pre-selected on this page. Drag the sample handle to see how line work survives the enlargement before spending time on your own file.",
-      "Run it, compare at 2× or 4× zoom, and download. If the art is destined for the web rather than a 4K screen, JPG or WebP export keeps the file light."
+      "Start with the original image from your generator. This page defaults to 4K with PNG export. Choose JPG or WebP in Advanced settings for a smaller file.",
+      "Drop in the artwork. Processing takes place in your browser, so your image stays on this device.",
+      "Check fine lines, lettering and faces in the comparison view. Download the result when the details look right."
     ],
     "faqTitle": "AI art upscaling questions",
     "faq": [
@@ -835,9 +857,9 @@
     ],
     "stepsTitle": "Upscaling an anime image in three steps",
     "steps": [
-      "Add the illustration above — drag, browse or paste. It stays on your device: processing is entirely in this browser tab.",
-      "The preset is AI 4× with PNG export, which suits most line art. Switch to HD or 4K UHD for exact wallpaper sizes, using the table above.",
-      "Compare the before/after around the line work, then download PNG. If flat fields look textured, re-run with Fast Resample and pick the cleaner result."
+      "Keep AI 4× with PNG export for detailed line art, or choose HD or 4K to target a screen size. Your original proportions will carry over.",
+      "Drop your illustration or manga panel into the tool. Use a still image to preserve the exact frame you want.",
+      "Inspect thin lines and flat colors before downloading. If the AI adds unwanted texture, try Fast Resample in Advanced settings."
     ],
     "faqTitle": "Anime upscaler questions",
     "faq": [
@@ -936,23 +958,23 @@
     ],
     "stepsTitle": "Upscaling product photos in three steps",
     "steps": [
-      "Add one product photo to the preset workbench, or switch to the Batch tab for up to ten at a time. Files stay on your machine — nothing is uploaded.",
-      "Keep AI 4× with JPG at quality 92, or choose HD / 4K to hit a platform's exact long-edge requirement from the table above.",
-      "Check the split view on texture details like fabric or metal, then download — individually or as one ZIP for the whole batch."
+      "Check the marketplace requirements for your original photo. This page uses AI at 4× and JPG quality 92. Change the format in Advanced settings if you need a transparent PNG.",
+      "Add one product photo to start, or open the Batch tab to process up to ten with the same settings.",
+      "Compare details such as lettering, fabric and stitching with the original. Download each file or use Download All (.zip) for a batch."
     ],
     "faqTitle": "Product photo upscaling questions",
     "faq": [
       {
         "q": "How big should a product photo be?",
-        "a": "Big enough for the platform's zoom view, which starts around 1000 pixels on the long side (Amazon) and reaches 2000+ pixels for Etsy's recommendation — the table above links each platform's own documentation. When in doubt, a 4× pass clears every current threshold with room to spare."
+        "a": "Check the marketplace guidance in the table above. For example, a 1000-pixel long edge can enable zoom on Amazon. Use an original that meets the requirements where the platform restricts artificial enlargement."
       },
       {
         "q": "Can I process my whole catalog?",
-        "a": "Yes, in runs of ten images per batch with one shared setting, unlimited runs, and a ZIP at the end of each. Twenty runs cover a 200-photo catalog in well under an hour on typical hardware."
+        "a": "Yes. A 200-photo catalog takes 20 batches of ten. Test the settings with one representative photo, then download a ZIP for each batch before clearing the queue."
       },
       {
         "q": "Will the colors change?",
-        "a": "The engine rebuilds luminance detail and leaves color relationships alone, so product colors stay true in normal use. Extremely saturated materials can shift marginally during reconstruction — check the split view on your hero SKU before trusting a whole catalog run."
+        "a": "Color and texture can shift during AI reconstruction and export. Check the sample against your original before applying the settings to a whole catalog, especially on saturated materials."
       },
       {
         "q": "Does it remove the background?",
