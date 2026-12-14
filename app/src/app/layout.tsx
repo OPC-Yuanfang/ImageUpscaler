@@ -7,6 +7,7 @@ import { envConfigs } from '@/config';
 import { baseUrl } from '@/config/locale';
 import { Ads } from '@/components/ads';
 import { Analytics } from '@/components/analytics';
+import { SiteEvents } from '@/components/analytics/site-events';
 import { ConsentProvider } from '@/components/consent/consent-provider';
 import { CustomerService } from '@/components/customer-service';
 import { GoogleOneTap } from '@/components/google-one-tap';
@@ -81,6 +82,9 @@ export default async function RootLayout({
           </ThemeProvider>
           <Ads />
           <Analytics />
+          {/* site_events: the one measurement client — page_view and the
+              plan's key events, posted to /api/_site/events on every route. */}
+          <SiteEvents />
           <CustomerService />
         </ConsentProvider>
       </body>
