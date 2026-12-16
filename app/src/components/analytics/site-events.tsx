@@ -21,11 +21,16 @@
  * present), and one keepalive POST to /api/_site/events with
  * {name, path, props, sid}.
  *
- * Privacy: events are anonymous counts by default — no sid is attached and
- * nothing is kept in the browser. Only after the visitor grants the
- * analytics consent category does the helper keep a visit id (sid): 16
- * random hex characters in sessionStorage, renewed in a new tab or after 30
- * minutes without an event — never a cookie, never localStorage.
+ * Suppression: nothing leaves the browser without the consent-provider's
+ * analytics grant, and nothing is sent while DNT or GPC is on. Probe
+ * visits — browser automation (navigator.webdriver) or an agent that sets
+ * window.__shipsiteProbe — are marked props.probe=1 instead of counted.
+ * After the visitor grants the analytics consent category the helper
+ * additionally keeps a visit id (sid): 16 random hex characters in
+ * sessionStorage, renewed in a new tab or after 30 minutes without an
+ * event — never a cookie, never localStorage. The configuration is
+ * exported as analyticsTags (mirrored on window.__shipsiteAnalyticsTags)
+ * for run_qa_checks.
  */
 
 import { useEffect, useRef } from 'react';
@@ -39,7 +44,10 @@ type ShipsiteEventLog = Array<{ name: string; path: string; at: string }>;
 
 type ShipsiteWindow = Window & {
   __shipsiteEvents?: ShipsiteEventLog;
+  __shipsiteAnalyticsTags?: typeof analyticsTags;
+  __shipsiteProbe?: boolean;
   shipsiteTrack?: typeof track;
+  shipsiteAllowMeasurement?: typeof allowMeasurement;
   gtag?: (...args: unknown[]) => void;
   plausible?: (name: string, options?: { props?: EventProps }) => void;
   clarity?: (...args: unknown[]) => void;
@@ -50,6 +58,13 @@ const SID_TTL_MS = 30 * 60 * 1000;
 const FIRST_VISIT_KEY = 'shipsite.first-visit';
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const REASON_RE = /^[a-z0-9_]{1,40}$/;
+
+// Entrance campaign labels — the only query parameters ever read, and each
+// value must already be a short plain label before it is sent. The URL
+// itself, the rest of the query and anything identifying the visitor are
+// never sent as props.
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+const UTM_VALUE_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/;
 
 // data-state on the tool root → the plan's key event.
 const STATE_EVENTS: Record<string, string> = {
@@ -62,6 +77,12 @@ const STATE_EVENTS: Record<string, string> = {
 
 // Set from the consent state by <SiteEvents />; read by track().
 let sessionMode = false;
+// Network sends (platforms + POST) happen only with an analytics grant and
+// with DNT/GPC off — false until the consent provider resolves.
+let sendsAllowed = false;
+// Probe visit (browser automation, or an agent-marked page): every event
+// gets props.probe = 1 and the POST carries x-shipsite-probe.
+let probeVisit = false;
 // Set once the listeners are attached — the helper loads site_events once.
 let installed = false;
 // In-memory attempt id — one per page load, session events only.
@@ -79,6 +100,75 @@ function randomHex(bytes: number): string {
   crypto.getRandomValues(buf);
   return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** A probe visit: browser automation, or an agent that marked the page. */
+function detectProbe(): boolean {
+  try {
+    if ((navigator as Navigator & { webdriver?: boolean }).webdriver === true)
+      return true;
+  } catch {
+    // ignore
+  }
+  try {
+    if ((window as ShipsiteWindow).__shipsiteProbe === true) return true;
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+/** Do Not Track / Global Privacy Control — the browser-level opt-out. */
+function dntOrGpcEnabled(): boolean {
+  try {
+    const nav = navigator as Navigator & {
+      doNotTrack?: string | null;
+      globalPrivacyControl?: boolean;
+    };
+    if (nav.globalPrivacyControl === true) return true;
+    if (nav.doNotTrack === '1') return true;
+    if ((window as unknown as { doNotTrack?: string | null }).doNotTrack === '1')
+      return true;
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+/** One switch for consent: no grant, or DNT/GPC on — nothing is sent. */
+function applyMeasurementConsent(granted: boolean): void {
+  const blocked = dntOrGpcEnabled();
+  sessionMode = granted && !blocked;
+  sendsAllowed = granted && !blocked;
+}
+
+/**
+ * A consent control without the provider calls this from anywhere:
+ * true on agreement, false on withdrawal. Same switch the
+ * consent-provider drives; it never sends anything by itself.
+ */
+export function allowMeasurement(granted: boolean): void {
+  applyMeasurementConsent(granted === true);
+}
+
+/**
+ * The site_events configuration in one place — run_qa_checks reads it
+ * (here or the window.__shipsiteAnalyticsTags mirror set in install()) to
+ * verify the route and the tags this helper reports.
+ */
+export const analyticsTags = {
+  kit: 'site_events',
+  route: '/api/_site/events',
+  method: 'POST',
+  payload: ['name', 'path', 'props', 'sid'],
+  storage: 'shipsite_events',
+  events: ['page_view', 'task_start', 'task_complete', 'task_error', 'export'],
+  utm_allowlist: ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'],
+  probe: { prop: 'probe', value: 1, header: 'x-shipsite-probe' },
+  consent: { category: 'analytics', required_to_send: true },
+  dnt: { respect: true },
+  gpc: { respect: true },
+  session: { sid_storage: 'sessionStorage', ttl_minutes: 30 },
+} as const;
 
 /** The visit id — only when consent made this a session visit. */
 function currentSid(): string {
@@ -149,8 +239,13 @@ function pageViewProps(): EventProps {
   props.entrance = true;
   if (referrerHost) props.referrer = referrerHost;
   try {
-    const utm = new URLSearchParams(window.location.search).get('utm_source');
-    if (utm) props.utm_source = utm;
+    const utm = new URLSearchParams(window.location.search);
+    for (const key of UTM_KEYS) {
+      const value = (utm.get(key) ?? '').trim();
+      // A short plain campaign label — or nothing. Never the raw URL or
+      // the query string itself.
+      if (UTM_VALUE_RE.test(value)) props[key] = value;
+    }
   } catch {
     // no query — nothing to add
   }
@@ -195,7 +290,12 @@ function post(name: string, path: string, props: EventProps, sid: string): void 
   try {
     void fetch('/api/_site/events', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        // sendBeacon cannot carry headers; the fetch retry can, and the
+        // Worker marks the row probe from this header as well.
+        ...(probeVisit ? { 'x-shipsite-probe': '1' } : {}),
+      },
       body,
       keepalive: true,
     }).catch(() => {
@@ -216,6 +316,10 @@ export function track(name: string, props: EventProps = {}): void {
 
   const sid = currentSid();
   const fullProps: EventProps = { ...props };
+  // Probe traffic — browser automation or an agent-marked page — is marked
+  // on every event, even on production; Shipsite never counts it.
+  if (!probeVisit) probeVisit = detectProbe();
+  if (probeVisit) fullProps.probe = 1;
   if (sid) {
     // Only session events carry identifiers; aggregate counts stay clean.
     if (!attemptId) attemptId = randomHex(8);
@@ -227,6 +331,10 @@ export function track(name: string, props: EventProps = {}): void {
   const w = window as ShipsiteWindow;
   const log = w.__shipsiteEvents ?? (w.__shipsiteEvents = []);
   log.push({ name, path, at: new Date().toISOString() });
+
+  // Suppressed: no analytics consent yet, or DNT/GPC on — nothing leaves
+  // the browser. The in-page log above is memory-only, never persisted.
+  if (!sendsAllowed) return;
 
   // 2. Whatever analytics platforms the page loaded, when present.
   pushToPlatforms(w, name, fullProps);
@@ -240,7 +348,17 @@ function install(): void {
   installed = true;
 
   // Tool code reports the plan's remaining events through the same helper.
-  (window as ShipsiteWindow).shipsiteTrack = track;
+  const w = window as ShipsiteWindow;
+  w.shipsiteTrack = track;
+  w.shipsiteAllowMeasurement = allowMeasurement;
+  // The configuration, mirrored for run_qa_checks in the browser.
+  w.__shipsiteAnalyticsTags = analyticsTags;
+
+  // A consent control without the provider dispatches this event instead:
+  // detail true on agreement, false on withdrawal.
+  window.addEventListener('shipsite:analytics-consent', (event) => {
+    applyMeasurementConsent((event as CustomEvent).detail === true);
+  });
 
   // Baseline: whatever data-state is rendered right now (a restored result,
   // a pre-set root) is a render, not an action — never counted.
@@ -299,15 +417,16 @@ function install(): void {
  */
 export function SiteEvents() {
   const pathname = usePathname();
-  const { state } = useConsent();
+  const { ready, state } = useConsent();
   const lastPath = useRef<string | null>(null);
 
-  // Session visits only: the visit id exists solely after an analytics
-  // grant; until then every event is an anonymous count with no sid and
-  // nothing kept in the browser.
+  // The consent switch: sends happen only after the analytics grant, and
+  // never while DNT/GPC is on. Until the provider resolves, nothing is
+  // sent; the visit id (sid) also exists solely after the grant.
   useEffect(() => {
-    sessionMode = state.analytics === true;
-  }, [state.analytics]);
+    if (!ready) return;
+    applyMeasurementConsent(state.analytics === true);
+  }, [ready, state.analytics]);
 
   // Attach the listeners once, no matter how often the layout re-renders.
   useEffect(() => {
@@ -315,12 +434,15 @@ export function SiteEvents() {
   }, []);
 
   // One page_view per page view — the layout persists across client
-  // navigations, so key on the path. Home page included.
+  // navigations, so key on the path. Home page included. It waits for the
+  // consent resolution and only fires when sends are allowed; a suppressed
+  // view is never marked as sent, so a later grant still reports it.
   useEffect(() => {
+    if (!ready || !sendsAllowed) return;
     if (!pathname || lastPath.current === pathname) return;
     lastPath.current = pathname;
     track('page_view', pageViewProps());
-  }, [pathname]);
+  }, [pathname, ready, state.analytics]);
 
   return null;
 }

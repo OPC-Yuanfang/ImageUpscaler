@@ -53,8 +53,9 @@ function isRateLimited(visitorKey: string): boolean {
 }
 
 // Keep only a few short scalar props (a format, a plan id, a duration, funnel
-// tags like moment/offer_id/variant, probe/retry flags). Drop arrays, objects
-// and long strings — never anything the visitor typed or uploaded.
+// tags like moment/offer_id/variant, probe/retry flags). Drop arrays, objects,
+// long strings and anything URL-, query- or email-shaped — never anything the
+// visitor typed or uploaded, never an address or identifier.
 function sanitizeProps(input: unknown): string {
   const props: Record<string, string | number | boolean> = {};
   if (input && typeof input === 'object' && !Array.isArray(input)) {
@@ -65,7 +66,13 @@ function sanitizeProps(input: unknown): string {
     for (const [key, value] of entries) {
       if (!/^[a-z][a-z0-9_]{0,39}$/.test(key)) continue;
       if (typeof value === 'string') {
-        if (value.length > 0 && value.length <= 200) props[key] = value;
+        const plain =
+          value.length > 0 &&
+          value.length <= 200 &&
+          !value.includes('://') &&
+          !value.includes('@') &&
+          !value.includes('?');
+        if (plain) props[key] = value;
       } else if (typeof value === 'number') {
         if (Number.isFinite(value)) props[key] = value;
       } else if (typeof value === 'boolean') {
@@ -108,7 +115,14 @@ export async function POST(request: Request) {
   if (workerOnlyNames.has(name)) {
     return respErr('reserved_event_name', { status: 400 });
   }
-  if (!path.startsWith('/') || path.length > 512 || /\s/.test(path)) {
+  // The kit sends the page path only: strip any client-supplied query or
+  // fragment so no raw URL or query string is ever persisted.
+  const cleanPath = path.split(/[?#]/)[0];
+  if (
+    !cleanPath.startsWith('/') ||
+    cleanPath.length > 512 ||
+    /\s/.test(cleanPath)
+  ) {
     return respErr('invalid_path', { status: 400 });
   }
 
@@ -131,7 +145,7 @@ export async function POST(request: Request) {
   try {
     const db = createD1Db();
     await db.run(
-      sql`INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (${id}, ${name}, ${path}, ${propsJson}, ${occurredAt}, ${sidStored})`
+      sql`INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (${id}, ${name}, ${cleanPath}, ${propsJson}, ${occurredAt}, ${sidStored})`
     );
   } catch {
     return respErr('storage_unavailable', { status: 503 });
