@@ -16,10 +16,22 @@
  *   export        on a press of a[download] or [data-shipsite-export],
  *   and anything else tool code reports via track(name, props).
  *
+ * Sends are gated on consent: nothing leaves the page until the consent
+ * provider has resolved and the visitor granted the analytics category — and
+ * a browser-level DNT or Global Privacy Control signal suppresses tracking
+ * entirely. Probe and automation sessions (navigator.webdriver) are the
+ * platform's own checks: they always report, every event they emit carries
+ * props.probe=1, and Shipsite never counts them.
+ *
  * Every event goes out three ways: window.__shipsiteEvents (always), the
  * analytics platforms the page loaded (gtag / plausible / clarity, when
  * present), and one keepalive POST to /api/_site/events with
  * {name, path, props, sid}.
+ *
+ * Entrances carry only whitelisted UTM labels — utm_source, utm_medium,
+ * utm_campaign and the Shipsite placement code utm_content, each a short
+ * validated value. No other query parameter, raw URL or query string is ever
+ * serialized into props.
  *
  * Privacy: events are anonymous counts by default — no sid is attached and
  * nothing is kept in the browser. Only after the visitor grants the
@@ -50,6 +62,10 @@ const SID_TTL_MS = 30 * 60 * 1000;
 const FIRST_VISIT_KEY = 'shipsite.first-visit';
 const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const REASON_RE = /^[a-z0-9_]{1,40}$/;
+// The only query parameters an entrance may report, and the shape they must
+// have: short plain labels; utm_content is the Shipsite placement code.
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+const UTM_VALUE_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/;
 
 // data-state on the tool root → the plan's key event.
 const STATE_EVENTS: Record<string, string> = {
@@ -62,6 +78,17 @@ const STATE_EVENTS: Record<string, string> = {
 
 // Set from the consent state by <SiteEvents />; read by track().
 let sessionMode = false;
+// Consent gate: the provider's resolution and the analytics grant.
+let consentReady = false;
+let consentGranted = false;
+// Whether this page is a probe / automation session (null = not checked yet).
+let probeSession: boolean | null = null;
+// Sends held while the consent state was still resolving.
+const pendingSends: Array<{
+  name: string;
+  path: string;
+  props: EventProps;
+}> = [];
 // Set once the listeners are attached — the helper loads site_events once.
 let installed = false;
 // In-memory attempt id — one per page load, session events only.
@@ -78,6 +105,41 @@ function randomHex(bytes: number): string {
   const buf = new Uint8Array(bytes);
   crypto.getRandomValues(buf);
   return Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** A probe / automation session — the platform's own marked checks. */
+function isProbeSession(): boolean {
+  if (probeSession === null) {
+    try {
+      probeSession =
+        (navigator as Navigator & { webdriver?: boolean }).webdriver === true;
+    } catch {
+      probeSession = false;
+    }
+  }
+  return probeSession;
+}
+
+/** Browser-level opt-outs: Do Not Track and Global Privacy Control. */
+function privacyOptedOut(): boolean {
+  try {
+    const nav = navigator as Navigator & {
+      doNotTrack?: string | number | null;
+      globalPrivacyControl?: boolean | string;
+    };
+    if (
+      nav.globalPrivacyControl === true ||
+      nav.globalPrivacyControl === 'true'
+    ) {
+      return true;
+    }
+    const dnt =
+      nav.doNotTrack ?? (window as { doNotTrack?: string | null }).doNotTrack;
+    if (dnt === '1' || dnt === 1) return true;
+  } catch {
+    // unreadable navigator — keep tracking allowed
+  }
+  return false;
 }
 
 /** The visit id — only when consent made this a session visit. */
@@ -149,8 +211,13 @@ function pageViewProps(): EventProps {
   props.entrance = true;
   if (referrerHost) props.referrer = referrerHost;
   try {
-    const utm = new URLSearchParams(window.location.search).get('utm_source');
-    if (utm) props.utm_source = utm;
+    const params = new URLSearchParams(window.location.search);
+    for (const key of UTM_KEYS) {
+      const value = (params.get(key) ?? '').trim();
+      // Short validated labels only — every other parameter is dropped,
+      // and the raw address or query string is never serialized.
+      if (value && UTM_VALUE_RE.test(value)) props[key] = value;
+    }
   } catch {
     // no query — nothing to add
   }
@@ -206,6 +273,18 @@ function post(name: string, path: string, props: EventProps, sid: string): void 
   }
 }
 
+/** Channels 2 and 3: the loaded analytics platforms and the site's Worker. */
+function sendEvent(
+  name: string,
+  path: string,
+  props: EventProps,
+  sid: string
+): void {
+  const w = window as ShipsiteWindow;
+  pushToPlatforms(w, name, props);
+  post(name, path, props, sid);
+}
+
 /**
  * Report one event the moment it happens. The single entry point for the
  * plan's browser events — the helper's own detections and tool code share it.
@@ -214,12 +293,15 @@ export function track(name: string, props: EventProps = {}): void {
   if (typeof window === 'undefined') return;
   if (!EVENT_NAME_RE.test(name)) return;
 
-  const sid = currentSid();
+  const probe = isProbeSession();
+  // DNT / GPC suppress tracking entirely — probe sessions excepted: they
+  // are the platform's own marked checks and always report.
+  if (!probe && privacyOptedOut()) return;
+
   const fullProps: EventProps = { ...props };
-  if (sid) {
-    // Only session events carry identifiers; aggregate counts stay clean.
-    if (!attemptId) attemptId = randomHex(8);
-    fullProps.attempt_id = attemptId;
+  if (probe) {
+    // Every event of a probe / automation session is marked as such.
+    fullProps.probe = 1;
   }
   const path = window.location.pathname;
 
@@ -228,11 +310,33 @@ export function track(name: string, props: EventProps = {}): void {
   const log = w.__shipsiteEvents ?? (w.__shipsiteEvents = []);
   log.push({ name, path, at: new Date().toISOString() });
 
-  // 2. Whatever analytics platforms the page loaded, when present.
-  pushToPlatforms(w, name, fullProps);
+  // 2 + 3. Sends — gated on the consent provider's state.
+  if (probe) {
+    sendEvent(name, path, fullProps, '');
+  } else if (!consentReady) {
+    // Consent not resolved yet — hold the send, flush on a grant.
+    pendingSends.push({ name, path, props: fullProps });
+  } else if (consentGranted) {
+    const sid = currentSid();
+    if (sid) {
+      // Only session events carry identifiers; aggregate counts stay clean.
+      if (!attemptId) attemptId = randomHex(8);
+      fullProps.attempt_id = attemptId;
+    }
+    sendEvent(name, path, fullProps, sid);
+  }
+  // Resolved without a grant: an in-page count only — nothing is sent.
+}
 
-  // 3. The site's own Worker → D1 (shipsite_events).
-  post(name, path, fullProps, sid);
+/** Consent resolved with a grant: release the sends held during resolution. */
+function flushPendingSends(): void {
+  if (pendingSends.length === 0) return;
+  const held = pendingSends.splice(0, pendingSends.length);
+  for (const item of held) {
+    // Held events predate the grant: they go out as anonymous counts,
+    // with no sid and no attempt id.
+    sendEvent(item.name, item.path, item.props, '');
+  }
 }
 
 function install(): void {
@@ -302,12 +406,21 @@ export function SiteEvents() {
   const { state } = useConsent();
   const lastPath = useRef<string | null>(null);
 
-  // Session visits only: the visit id exists solely after an analytics
-  // grant; until then every event is an anonymous count with no sid and
-  // nothing kept in the browser.
+  // Consent gate: sends wait for the provider's resolution and fire only on
+  // an analytics grant; the visit id exists solely after that grant.
   useEffect(() => {
-    sessionMode = state.analytics === true;
-  }, [state.analytics]);
+    const granted = state.analytics === true;
+    sessionMode = granted;
+    consentReady = ready;
+    consentGranted = granted;
+    if (!ready) return;
+    if (granted) {
+      flushPendingSends();
+    } else {
+      // No consent — the held sends are dropped, never sent.
+      pendingSends.length = 0;
+    }
+  }, [ready, state.analytics]);
 
   // Attach the listeners once, no matter how often the layout re-renders.
   useEffect(() => {
@@ -315,12 +428,15 @@ export function SiteEvents() {
   }, []);
 
   // One page_view per page view — the layout persists across client
-  // navigations, so key on the path. Home page included.
+  // navigations, so key on the path. Home page included. It fires once the
+  // consent state has resolved, so a consented visit's first page view
+  // already carries its sid and returning flag.
   useEffect(() => {
+    if (!ready) return;
     if (!pathname || lastPath.current === pathname) return;
     lastPath.current = pathname;
     track('page_view', pageViewProps());
-  }, [pathname]);
+  }, [pathname, ready]);
 
   return null;
 }
