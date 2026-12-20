@@ -47,6 +47,14 @@ export const TOOL_PAGE_DATE = '2026-12-13';
 export const GROWTH_DAY_DATE = '2026-12-12';
 
 /**
+ * Growth-day (2026-12-20) content merge: the verb-phrase intent
+ * "upscale image to 4k" is folded into the existing /4k-image-upscaler
+ * page instead of a new route (anti-cannibalization). Pages whose content
+ * actually changed that day carry this fixed date — never `new Date()`.
+ */
+export const GROWTH_DAY_MERGE_DATE = '2026-12-20';
+
+/**
  * Keyword coverage registry (growth day, 2026-12-12). The `/` homepage owns
  * the head term; each inner page targets a distinct long-tail variant so two
  * pages never compete for the same query. Before assigning a keyword here,
