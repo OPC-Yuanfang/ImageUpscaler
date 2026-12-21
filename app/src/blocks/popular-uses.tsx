@@ -6,6 +6,7 @@ import {
   Layers,
   MonitorSmartphone,
   ScanLine,
+  Type,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
@@ -19,6 +20,7 @@ const POPULAR_HREFS: Record<string, string> = {
   social: '/hd-photo-converter',
   archives: '/jpeg-artifact-remover',
   anime: '/anime-image-upscaler',
+  screenshot: '/upscale-screenshot',
 };
 
 export async function PopularUses() {
@@ -32,6 +34,7 @@ export async function PopularUses() {
       ['social', MonitorSmartphone],
       ['archives', FileImage],
       ['anime', ImageIcon],
+      ['screenshot', Type],
     ] as const
   ).map(([key, Icon]) => ({
     title: t('popular.items.' + key + '.title'),

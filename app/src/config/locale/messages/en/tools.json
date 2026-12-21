@@ -991,5 +991,141 @@
     ],
     "relatedTitle": "Store-related pages",
     "relatedNote": "Same engine nearby — batch runs for whole catalogs, 4K output for hero shots, HD conversions, and JPG cleanup."
+  },
+  "upscale-screenshot": {
+    "h1": "Upscale a Screenshot Without Blurring It",
+    "intro": "Enlarge screenshots of apps, websites and chat threads while the text stays sharp — Fast Resample first, PNG export, and nothing leaves your browser.",
+    "sections": [
+      {
+        "heading": "Why screenshots blur when you enlarge them",
+        "body": [
+          "A screenshot captures pixels that were already rendered: the operating system drew the interface at full sharpness and the capture preserved it exactly. That makes screenshots unusually clean sources — there is no camera shake, no focus miss and usually no compression to undo. The blur appears later, when those pixels are stretched: every new pixel is interpolated from its neighbors, and the straight stems of letters and the one-pixel borders of buttons turn into soft gradients.",
+          "AI upscaling trades one problem for another. Reconstruction can firm edges up, but a network trained on photographs may invent texture inside flat panels or subtly reshape characters. With screenshot text, a letter that is sharp but wrong is worse than a letter that is merely soft — so the engine choice matters more here than with photos."
+        ]
+      },
+      {
+        "heading": "Fast Resample or Real-ESRGAN for screenshot text",
+        "body": [
+          "This page opens with Fast Resample at 2× on purpose. Resizing keeps every letterform exactly as captured and simply adds clean pixels around it — at 2× the result reads as a sharper version of the same screenshot. Try the AI engine when the source is genuinely damaged: a screenshot saved as JPG, re-compressed by a messaging app, or one that contains photographic content."
+        ],
+        "table": {
+          "headers": [
+            "What you have",
+            "Start with",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Crisp UI text from a PNG capture",
+              "Fast Resample, 2×",
+              "Letter shapes stay exact; edges gain pixels without being redrawn"
+            ],
+            [
+              "Saved as JPG or passed through a chat app",
+              "Real-ESRGAN, 2×",
+              "Reconstruction smooths the compression halos around small letters"
+            ],
+            [
+              "Photos embedded in the capture",
+              "Real-ESRGAN, 2×",
+              "Photographic regions get rebuilt texture instead of smear"
+            ],
+            [
+              "Flat panels, logos and solid backgrounds",
+              "Fast Resample",
+              "Flat color stays perfectly flat — the AI can add texture where none exists"
+            ]
+          ]
+        },
+        "after": "Whichever engine you pick, zoom into the smallest caption in the split view before downloading. If the AI has straightened a curved glyph or fused two characters, fall back to Fast Resample — a slightly softer screenshot that says exactly what the original said beats a crisper one that does not."
+      },
+      {
+        "heading": "Choosing 2×, HD or 4× for a screenshot",
+        "body": [
+          "Start at 2× unless a specific target size forces something else. Doubling keeps the sharpening load low, and UI text that was readable on screen stays readable after the enlargement. HD targets a 1,920-pixel long edge instead of a multiplier — useful when a small crop has to fill a slide, a documentation header or an HD banner and you care about the final box rather than the ratio."
+        ],
+        "table": {
+          "headers": [
+            "Goal",
+            "Setting",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "A sharper screenshot at twice the size",
+              "2×",
+              "1280 × 720 becomes 2560 × 1440 with letterforms intact"
+            ],
+            [
+              "Filling an HD slide, header or banner",
+              "HD",
+              "The long edge lands at 1920 px and the proportions stay original"
+            ],
+            [
+              "Wallpaper-sized backgrounds or photo panels",
+              "4×",
+              "1280 × 720 becomes 5120 × 2880 — check small text carefully"
+            ]
+          ]
+        },
+        "after": "Treat 4× on text-dense screenshots as an experiment rather than a default. The further the engine stretches, the more it has to estimate, and captions are the first place that estimation shows."
+      },
+      {
+        "heading": "Export PNG to skip a second round of compression",
+        "body": [
+          "Most screenshots start life as PNG, which is lossless — the only place quality can be lost after an upscale is the export. This page defaults to PNG for exactly that reason: the downloaded file carries the enlarged pixels without any new loss. Choosing JPG re-compresses the whole image, and compression noise gathers around high-contrast letter edges first, which is the one place a screenshot cannot afford it.",
+          "If a smaller file is required — a support-ticket size limit or a CMS upload cap — WebP at high quality keeps sharp edges better than JPG at similar sizes. Where a JPG is unavoidable, keep the quality slider high instead of dropping it to chase a smaller file."
+        ]
+      },
+      {
+        "heading": "A quick workflow for text you can actually read",
+        "body": [
+          "Paste the screenshot straight from the clipboard with Ctrl+V or Command+V, or drop the file in — the workbench accepts both and starts processing immediately at the preset. Compare in the split view at 2× zoom and check the smallest text first: captions, timestamp overlays, URL bars and keyboard shortcuts carry the most detail per pixel.",
+          "Confirm the output dimensions under the preview match what you need, then download. Re-running a downloaded result through another enlargement compounds softness — always go back to the original capture for a second attempt with different settings."
+        ]
+      },
+      {
+        "heading": "Where enlarged screenshots get used",
+        "body": [
+          "Bug reports where a developer needs to read the exact error text, tutorials and onboarding docs that show an interface at twice the size, support replies, changelog entries and slide decks. If the capture includes a transparent overlay or an element cut out of its background, the [PNG upscaler](/upscale-png) keeps the alpha channel intact while enlarging.",
+          "For a screenshot that a chat app already crushed into blocky JPEG, clean the compression first — the [JPEG artifact remover](/jpeg-artifact-remover) is tuned for exactly that damage — then upscale the clean version here. And for plain photos where maximum detail reconstruction is the goal, the [resolution guide](/increase-image-resolution) covers the trade-offs in depth."
+        ]
+      }
+    ],
+    "stepsTitle": "Upscaling a screenshot in three steps",
+    "steps": [
+      "Paste the screenshot with Ctrl+V or Command+V, drop the file in, or drag the handle across the text sample. The preset starts with Fast Resample at 2× and PNG export.",
+      "Compare the split view across the smallest caption first. Keep Fast Resample when flat panels look clean, and switch to the AI engine in Advanced settings when the source was saved as JPG or squeezed through a chat app.",
+      "Download the PNG. For a specific target size, choose HD or 4× before processing instead of enlarging the same file twice."
+    ],
+    "faqTitle": "Screenshot upscaling questions",
+    "faq": [
+      {
+        "q": "Why does text turn blurry when I enlarge a screenshot?",
+        "a": "Enlarging has to invent every new pixel, and interpolation fills them by averaging neighbors, so the hard vertical stems in letters become soft ramps. Fast Resample keeps the shapes exact while adding clean pixels around them; the AI redraws edges but can subtly change glyph details, which is why the split view matters."
+      },
+      {
+        "q": "Should I use Fast Resample or AI on a screenshot?",
+        "a": "Start with Fast Resample at 2× — most screenshots are lossless captures, so resizing is all they need. Switch to Real-ESRGAN at 2× when the file was saved as JPG or squeezed through a chat app, because reconstruction also softens the compression halos around characters."
+      },
+      {
+        "q": "Is 2× or HD the better choice for screenshots?",
+        "a": "Pick 2× for a general sharpness bump — a 1280 × 720 capture becomes 2560 × 1440. Pick HD when the enlarged image must land in a specific box, such as a 1,920-pixel-wide documentation banner, and the capture is smaller than that target."
+      },
+      {
+        "q": "When does 4× make sense for a screenshot?",
+        "a": "For photo-rich captures, wallpaper-sized backgrounds or sources that are already large and sharp. On dense small text, 4× asks the engine to estimate too much — run it once, inspect the captions in the split view, and step back down to 2× if letters drift."
+      },
+      {
+        "q": "Which export format keeps text sharp?",
+        "a": "PNG — it is lossless, so nothing new is added to the pixels after the upscale. JPG re-compresses and hangs noise on high-contrast letter edges first; when a smaller file is required, WebP at high quality keeps edges cleaner than JPG at a comparable size."
+      },
+      {
+        "q": "Can I paste a screenshot instead of choosing a file?",
+        "a": "Yes. Copy a capture to the clipboard and press Ctrl+V or Command+V in the workbench, or drag and drop the file. Processing runs on your device, so confidential screenshots of internal tools never leave the browser."
+      }
+    ],
+    "relatedTitle": "Related pages for sharp images",
+    "relatedNote": "Neighboring presets for neighboring jobs — transparent PNG captures, compressed-JPG cleanup, plain resolution bumps and HD-sized web images."
   }
 }
