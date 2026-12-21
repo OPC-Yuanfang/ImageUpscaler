@@ -4,9 +4,11 @@ import { baseUrl } from './locale';
 import type { OutputFormat, ScaleMode, UpscaleEngine } from '../lib/upscaler/types';
 
 /**
- * Single source of truth for the 10 inner tool pages (SEO plan week 1,
- * docs/shipsolo/10-seo/seo-plan.md §3.1). Order here drives sitemap order,
- * the footer tool column and the "related tools" resolution.
+ * Single source of truth for the inner tool pages (SEO plan week 1,
+ * docs/shipsolo/10-seo/seo-plan.md §3.1; later growth cycles appended
+ * entries such as /upscale-screenshot with their own fixed dates). Order
+ * here drives sitemap order, the footer tool column and the "related
+ * tools" resolution.
  */
 export interface ToolPreset {
   engine: UpscaleEngine;
@@ -55,6 +57,12 @@ export const GROWTH_DAY_DATE = '2026-12-12';
 export const GROWTH_DAY_MERGE_DATE = '2026-12-20';
 
 /**
+ * Screenshot guide (2026-12-20): the /upscale-screenshot page shipped with
+ * its content written this day. Fixed date — never `new Date()`.
+ */
+export const SCREENSHOT_PAGE_DATE = '2026-12-20';
+
+/**
  * Keyword coverage registry (growth day, 2026-12-12). The `/` homepage owns
  * the head term; each inner page targets a distinct long-tail variant so two
  * pages never compete for the same query. Before assigning a keyword here,
@@ -80,6 +88,11 @@ export const COVERED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     '4k image upscaler',
     '4k image upscaler online',
     'free 4k image upscaler',
+  ],
+  '/upscale-screenshot': [
+    'upscale screenshot',
+    'enlarge screenshot',
+    'upscale screenshot without blur',
   ],
 };
 
@@ -214,18 +227,40 @@ export const TOOL_PAGES: ToolPageDef[] = [
     changefreq: 'monthly',
     lastModified: TOOL_PAGE_DATE,
   },
+  {
+    // Growth-cycle addition (2026-12-20): screenshot text-sharpness intent.
+    slug: 'upscale-screenshot',
+    preset: { engine: 'fast', scale: '2x', format: 'png', quality: 0.92, mode: 'single', sampleId: 'text' },
+    shortName: 'Screenshot Upscaler',
+    group: 'type',
+    seoTitle: 'Upscale Screenshot — Keep Text Sharp',
+    seoDescription:
+      'Upscale screenshots online without blurring text. Fast Resample keeps lettering crisp at 2×, PNG export avoids recompression — free, no upload.',
+    relatedSlugs: ['upscale-png', 'jpeg-artifact-remover', 'increase-image-resolution', 'hd-photo-converter'],
+    priority: 0.8,
+    changefreq: 'monthly',
+    lastModified: SCREENSHOT_PAGE_DATE,
+  },
 ];
 
 export function getToolPage(slug: string): ToolPageDef | undefined {
   return TOOL_PAGES.find((page) => page.slug === slug);
 }
 
+/**
+ * Slugs whose dedicated OG asset has not shipped yet resolve to the shared
+ * site image instead, so metadata never points at a missing file.
+ */
+export const OG_FALLBACKS: Readonly<Record<string, string>> = {
+  'upscale-screenshot': '/og/index.jpg',
+};
+
 /** Page metadata for each static inner route (canonical + per-page OG image). */
 export function getToolPageMetadata(slug: string): Metadata {
   const page = getToolPage(slug);
   if (!page) return {};
 
-  const ogImage = `/og/${page.slug}.jpg`;
+  const ogImage = OG_FALLBACKS[page.slug] ?? `/og/${page.slug}.jpg`;
 
   return {
     title: page.seoTitle,
