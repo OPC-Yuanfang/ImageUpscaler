@@ -30,6 +30,24 @@ export default function Page() {
           </p>
         </div>
       </section>
+      <section aria-labelledby="screenshot-links-heading" className="border-border border-t">
+        <div className="mx-auto max-w-3xl px-4 py-12">
+          <h2 id="screenshot-links-heading" className="text-foreground text-2xl font-semibold">
+            Screenshots with small text
+          </h2>
+          <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
+            Upscaling a capture of an app or website? The{' '}
+            <Link
+              href="/upscale-screenshot"
+              className="text-foreground font-medium underline underline-offset-4"
+            >
+              screenshot upscaler
+            </Link>{' '}
+            opens with Fast Resample at 2× and PNG export, so UI lettering keeps its exact
+            shapes — pair it with the lossless export settings on this page.
+          </p>
+        </div>
+      </section>
     </>
   );
 }

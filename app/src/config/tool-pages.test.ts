@@ -3,7 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { TOOL_PAGES, getToolPage } from './tool-pages';
+import {
+  OG_FALLBACKS,
+  SCREENSHOT_PAGE_DATE,
+  TOOL_PAGES,
+  TOOL_PAGE_DATE,
+  getToolPage,
+} from './tool-pages';
 import { EXTRA_SAMPLES, SHOWCASE_SAMPLES, getSampleById } from '../lib/upscaler/samples';
 import sitemap from '../app/sitemap';
 
@@ -81,8 +87,8 @@ function longSentences(texts: PageTexts): string[] {
 }
 
 describe('TOOL_PAGES registry', () => {
-  it('has exactly the 10 planned slugs in plan order', () => {
-    assert.equal(TOOL_PAGES.length, 10);
+  it('has exactly the 11 planned slugs in plan order', () => {
+    assert.equal(TOOL_PAGES.length, 11);
     assert.deepEqual(SLUGS, [
       'hd-photo-converter',
       'upscale-image-to-4k',
@@ -94,8 +100,9 @@ describe('TOOL_PAGES registry', () => {
       'ai-art-upscaler',
       'anime-image-upscaler',
       'upscale-product-photos',
+      'upscale-screenshot',
     ]);
-    assert.equal(new Set(SLUGS).size, 10, 'slugs must be unique');
+    assert.equal(new Set(SLUGS).size, 11, 'slugs must be unique');
   });
 
   it('carries a valid preset and metadata on every entry', () => {
@@ -150,13 +157,18 @@ describe('TOOL_PAGES registry', () => {
         assert.notEqual(related, page.slug, 'no self-reference');
       }
 
-      assert.equal(page.lastModified, '2026-12-13');
+      assert.equal(
+        page.lastModified,
+        page.slug === 'upscale-screenshot'
+          ? SCREENSHOT_PAGE_DATE
+          : TOOL_PAGE_DATE
+      );
     assert.ok(page.priority > 0 && page.priority <= 1);
     assert.ok(['weekly', 'monthly', 'yearly'].includes(page.changefreq));
     }
   });
 
-  it('groups pages into size (5) and type (5) with review-agreed shortNames', () => {
+  it('groups pages into size (5) and type (6) with review-agreed shortNames', () => {
     const sizeSlugs = TOOL_PAGES.filter((p) => p.group === 'size').map((p) => p.slug);
     const typeSlugs = TOOL_PAGES.filter((p) => p.group === 'type').map((p) => p.slug);
     assert.deepEqual(sizeSlugs, [
@@ -172,6 +184,7 @@ describe('TOOL_PAGES registry', () => {
       'ai-art-upscaler',
       'anime-image-upscaler',
       'upscale-product-photos',
+      'upscale-screenshot',
     ]);
     assert.equal(
       getToolPage('increase-image-resolution')?.shortName,
@@ -264,7 +277,14 @@ describe('tool routes and OG assets', () => {
   it('has an OG image for the home page and every slug', () => {
     assert.ok(fs.existsSync(path.join(APP_ROOT, 'public/og/index.jpg')));
     for (const slug of SLUGS) {
-      const ogFile = path.join(APP_ROOT, `public/og/${slug}.jpg`);
+      // Slugs whose dedicated asset has not shipped yet fall back to the
+      // shared site image (OG_FALLBACKS) — metadata must never point at a
+      // missing file.
+      const ogFile = path.join(
+        APP_ROOT,
+        'public',
+        (OG_FALLBACKS[slug] ?? `/og/${slug}.jpg`).replace(/^\//, '')
+      );
       assert.ok(fs.existsSync(ogFile), `missing OG image: ${ogFile}`);
       const size = fs.statSync(ogFile).size;
       assert.ok(size < 250 * 1024, `OG image too large: ${slug}`);
@@ -339,7 +359,7 @@ describe('tools.json content', () => {
         questions.push(item.q);
       }
     }
-    assert.equal(new Set(h1s).size, 10, 'H1s must be unique');
+    assert.equal(new Set(h1s).size, 11, 'H1s must be unique');
     assert.equal(
       new Set(headings).size,
       headings.length,
@@ -369,15 +389,15 @@ describe('tools.json content', () => {
 });
 
 describe('sitemap', () => {
-  it('returns exactly 15 URLs with fixed-date lastModified', () => {
+  it('returns exactly 16 URLs with fixed-date lastModified', () => {
     const entries = sitemap();
-    assert.equal(entries.length, 15);
+    assert.equal(entries.length, 16);
 
     const home = entries[0];
     assert.equal(home.url, 'http://localhost:3000');
 
     const urls = entries.map((e) => e.url);
-    assert.equal(new Set(urls).size, 15, 'URLs must be unique');
+    assert.equal(new Set(urls).size, 16, 'URLs must be unique');
     for (const slug of SLUGS) {
       assert.ok(
         urls.some((u) => u.endsWith(`/${slug}`)),

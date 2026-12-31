@@ -151,6 +151,10 @@
       "anime": {
         "title": "An anime wallpaper",
         "description": "Enlarge linework and export a PNG."
+      },
+      "screenshot": {
+        "title": "A screenshot",
+        "description": "Enlarge it without blurring the text and UI edges."
       }
     }
   },

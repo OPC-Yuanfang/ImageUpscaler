@@ -1,19 +1,23 @@
 import type { MetadataRoute } from 'next';
 
 import { baseUrl } from '../config/locale';
-import { TOOL_PAGES } from '../config/tool-pages';
+import { SCREENSHOT_PAGE_DATE, TOOL_PAGES } from '../config/tool-pages';
 
 // Fixed dates only — a lastmod that changes on every crawl stops being
 // trusted. Tool pages carry their registry date; the other pages carry the
 // date their content last actually changed.
 const POLICY_DATE = '2026-12-08';
-const HOME_AND_PRICING_DATE = '2026-12-13';
+const PRICING_DATE = '2026-12-13';
+// Home gained the "upscale screenshot" task card when /upscale-screenshot
+// shipped, so its entry carries that change's fixed date. Pricing content
+// did not change and keeps its own date.
+const HOME_DATE = SCREENSHOT_PAGE_DATE;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: baseUrl,
-      lastModified: HOME_AND_PRICING_DATE,
+      lastModified: HOME_DATE,
       changeFrequency: 'weekly',
       priority: 1,
     },
@@ -25,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     {
       url: `${baseUrl}/pricing`,
-      lastModified: HOME_AND_PRICING_DATE,
+      lastModified: PRICING_DATE,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
