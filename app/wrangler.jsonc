@@ -1,10 +1,11 @@
 // Cloudflare Workers production config for imageupscaler.dev.
+// Production host: imageupscaler-2.jsonclean.workers.dev (Worker: imageupscaler-2).
 // Generated from app/wrangler.example.jsonc on first deploy.
 // account_id and d1_databases.DB.database_id are platform-injected resource
 // identifiers; runtime credentials belong in Worker Secrets, not vars.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "imageupscaler-dev",
+  "name": "imageupscaler-2",
   "account_id": "8f14a3c2d9b74e6150c8a7d23fb19e64",
   "compatibility_date": "2026-02-12",
   "compatibility_flags": ["nodejs_compat"],
